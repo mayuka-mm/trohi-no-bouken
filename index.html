@@ -160,7 +160,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="11がつ30にち・でんしゃ2";
+const VER="11がつ30にち・メッセージ";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -3058,7 +3058,7 @@ function openBag(){
   const p=menuPanel("もちもの");
   p.append(el("p",`コイン ${f.coins||0}　　くすり ${f.potions||0}`));
   {const row=el("div");row.className="row";const add=(t,fn)=>{const b=el("button",t);b.type="button";b.addEventListener("click",fn);row.append(b)};
-    add("あそぶ",openAsobu);if(f.nihon)add("おもいで",openOmoide);if(f.moko)add("なかま",openNakama);if(f.yabu||f.fuji)add("けんを かえる",openKenPick);p.append(row)}
+    {const n=msgNew().length;add(n?"メッセージ（あたらしい "+n+"）":"メッセージ",openMsg)}add("あそぶ",openAsobu);if(f.nihon)add("おもいで",openOmoide);if(f.moko)add("なかま",openNakama);if(f.yabu||f.fuji)add("けんを かえる",openKenPick);p.append(row)}
   if(f.ryuDown||f.koriDown)p.append(el("p",f.namida?"りゅうの くすり（なみだ 2つで できた）":`りゅうの なみだ：${[f.ryuDown&&"あかい",f.koriDown&&"あおい"].filter(Boolean).join("・")}（${(f.ryuDown?1:0)+(f.koriDown?1:0)}/2）`));
   const grid=el("div");grid.className="grid";
   ITEMS.forEach(it=>{
@@ -5195,6 +5195,53 @@ function startInekari(){
   }
   const run=miniRun={S,tap,tick,draw,finish,stop(){alive=false;cancelAnimationFrame(raf);if(miniRun===run)miniRun=null}};
   p.append(info,cv);draw();raf=requestAnimationFrame(loop);
+}
+/* ---------- ママと メッセージ（ゲームの なかの ママ。へんじは きめて ある ことば） ---------- */
+function msgHere(){const k=Object.keys(KEN).find(k=>G.screen.startsWith(KEN[k].start.replace(/\d+$/,"")));return k?KEN[k].name:"やまなし"}
+/* まだ とどいて いない ママからの メッセージ */
+function msgNew(){
+  const f=G.flags,seen=f.msgSeen||{},out=[];
+  if(!seen.hello)return [["hello","トロヒ、ママだよ。\nたびの あいだ、ここで おはなし しようね。"]];
+  Object.keys(KEN).forEach(k=>{if(kenDone(k)&&!seen["k_"+k])out.push(["k_"+k,KEN[k].name+"の モヤを はらったんだね！\nすごいよ、トロヒ。ママも うれしい。"])});
+  Object.keys(f.todokeSeen||{}).forEach(k=>{if(MIYAGE[k]&&!seen["t_"+k])out.push(["t_"+k,"「"+MIYAGE[k].name+"」、ありがとう！\nだいじに するね。"])});
+  return out;
+}
+const MSG_KEY=[[/にいるよ|ついた|きたよ/,["そっか、いま そこに いるんだね。\nきを つけて、たのしんで きてね。"]],[/おはよ/,["おはよう、トロヒ！\nきょうも いい ひに なると いいね。"]],[/おやすみ|ねむ/,["おやすみ、トロヒ。\nあったかく して ねてね。"]],[/ただいま|かえ/,["かえって くるの、まってるよ。\nきを つけて かえって きてね。"]],[/すき|あいして/,["ママも トロヒが だいすきだよ。"]],[/ありがと/,["こちらこそ、ありがとう。\nトロヒの メッセージ、うれしいよ。"]],[/おなか|はら|ごはん|たべ/,["ごはんは ちゃんと たべてね。\nかえって きたら、すきな ものを つくるよ。"]],[/つかれ|しんど|ねたい/,["たくさん あるいたもんね。\nひとやすみ してから いこう。"]],[/こわ|むり|つよ|まけ|やられ/,["こわい ときは、いちど はなれても いいんだよ。\nトロヒなら だいじょうぶ。ママは しってるよ。"]],[/かった|たおし|はらっ|クリア|くりあ|やった/,["やったね！\nがんばったの、ちゃんと つたわってるよ。"]],[/さみし|さびし|あいたい/,["ママも あいたいな。\nはなれて いても、いつも おうえん してるよ。"]],[/げんき/,["ママは げんきだよ。\nトロヒも げんきそうで よかった。"]],[/なに して|なにして/,["せんたくものを ほして いたよ。\nトロヒは いま なに してるの？","おちゃを のんで ひとやすみ して いたよ。","トロヒの ことを かんがえて いたよ。"]],[/しゃしん/,["しゃしん、みたい！\nかえったら みせてね。"]],[/おみやげ/,["おみやげ、たのしみに してるね。\nでも いちばんの おみやげは、トロヒが げんきで かえる こと。"]],[/ごめん/,["いいよ。\nおしえて くれて ありがとう。"]],[/あめ|さむ|ゆき/,["さむく ないかな。\nあったかく してね。"]],[/あつ/,["みずを ちゃんと のんでね。"]]];
+const MSG_ETC=["そうなんだ！\nおしえて くれて ありがとう。","うん、うん。\nその はなし、かえったら もっと きかせてね。","トロヒの メッセージ、うれしいな。","そっか。\nママは いつも おうえん してるよ。"];
+function msgReply(t){
+  const x=trNorm(t);for(const [re,a] of MSG_KEY)if(re.test(x)||re.test(t))return trPick(a.slice());
+  return trPick(MSG_ETC);
+}
+function openMsg(){
+  if(miniRun)miniRun.stop();
+  const f=G.flags;f.msg=f.msg||[];f.msgSeen=f.msgSeen||{};
+  const p=menuPanel("メッセージ"),box=el("div");
+  box.style.cssText="width:100%;height:42vh;min-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#bcd6ea;border-radius:8px;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;touch-action:pan-y";
+  const bubble=(who,text)=>{const d=el("div",text);d.style.cssText="max-width:78%;padding:.45em .7em;border-radius:14px;white-space:pre-wrap;text-align:left;font-size:.9em;line-height:1.5;color:#1b1d2e;flex-shrink:0;"+(who?"align-self:flex-end;background:#8fdc6c":"align-self:flex-start;background:#ffffff");
+    if(!who){const w=el("div");w.style.cssText="align-self:flex-start;display:flex;flex-direction:column;align-items:flex-start;max-width:100%;flex-shrink:0";const n=el("span","ママ");n.style.cssText="font-size:.7em;color:#34385a;margin:0 0 2px 4px";d.style.maxWidth="78%";w.append(n,d);box.append(w)}else box.append(d);
+    box.scrollTop=box.scrollHeight;return d};
+  const push=(who,text)=>{f.msg.push([who,text]);if(f.msg.length>60)f.msg.splice(0,f.msg.length-60);save();bubble(who,text)};
+  f.msg.forEach(([w,t])=>bubble(w,t));
+  let busy=false;
+  const mama=(texts,done)=>{busy=true;texts.forEach(t=>f.msg.push([0,t]));if(f.msg.length>60)f.msg.splice(0,f.msg.length-60);save();let i=0;
+    const next=()=>{const w=bubble(0,"…").parentNode;setTimeout(()=>{if(!p.contains(box)){busy=false;return}w.remove();bubble(0,texts[i]);SFX.talk();i++;if(i<texts.length)next();else{busy=false;done&&done()}},900)};next()};
+  const arrive=()=>{const nw=msgNew();if(!nw.length)return;nw.forEach(([k])=>f.msgSeen[k]=true);
+    /* はじめて ひらいた ときは、いままでの ぶんを まとめて 1つに する */
+    if(nw[0][0]==="hello"){Object.keys(KEN).forEach(k=>{if(kenDone(k))f.msgSeen["k_"+k]=true});Object.keys(f.todokeSeen||{}).forEach(k=>f.msgSeen["t_"+k]=true);const n=Object.keys(KEN).filter(kenDone).length;save();mama(n?[nw[0][1],"もう "+n+"つの けんの モヤを はらったんだね。\nすごいよ、トロヒ。"]:[nw[0][1]]);return}
+    save();mama(nw.slice(0,4).map(x=>x[1]))};
+  const send=t=>{t=String(t).trim().slice(0,40);if(!t||busy)return;push(1,t);tone(880,.06,"triangle",.05);mama([msgReply(t)],fill)};
+  const col=el("div");col.style.cssText="display:flex;flex-direction:column;gap:6px;width:100%";
+  const fill=()=>{col.textContent="";const here=msgHere(),b=buddyName(),pool=["いま "+here+"に いるよ","おはよう","おやすみ","ママ いま なに してる？","おなか すいた","つかれた〜","てきが つよいよ","ママ だいすき","げんきだよ",b+"も げんきだよ"];
+    if(Object.keys(f.album||{}).length)pool.push("しゃしん とったよ");if(Object.keys(KEN).some(kenDone))pool.push("モヤを はらったよ！");
+    trShuf(pool).slice(0,3).forEach(t=>{const x=el("button",t);x.type="button";x.className="sub";x.addEventListener("click",()=>send(t));col.append(x)})};
+  const inp=document.createElement("input");inp.type="text";inp.maxLength=40;inp.placeholder="じぶんで かく";inp.autocomplete="off";inp.setAttribute("autocapitalize","off");inp.style.cssText="flex:1;min-width:0;box-sizing:border-box;font:inherit;padding:.5em;border-radius:6px;border:3px solid #fff8e6;background:#fff8e6;color:#1b1d2e";
+  const go=el("button","おくる");go.type="button";go.addEventListener("click",()=>{if(busy)return;const t=inp.value;inp.value="";send(t)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();go.click()}});
+  const row=el("div");row.style.cssText="display:flex;gap:6px;width:100%";row.append(inp,go);
+  const lead=el("p","おくる ことばを えらぶか、じぶんで かいて おくろう。");lead.style.fontSize=".8em";
+  p.append(box,lead,col,row);
+  const b=el("button","もどる");b.type="button";b.className="sub";b.addEventListener("click",openBag);p.append(b);
+  fill();setTimeout(()=>{box.scrollTop=box.scrollHeight;arrive()},50);
 }
 function openCameraQuiz(){
   const f=G.flags,p=menuPanel("とくべつ なぞなぞ");
