@@ -160,7 +160,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="11がつ28にち・にいがた";
+const VER="11がつ30にち・でんしゃ";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -3729,13 +3729,16 @@ const TR_SONG=[["きらきらぼし",[[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],
  ["こぎつね",[[60,.5],[62,.5],[64,.5],[65,.5],[67,1],[67,1],[69,.5],[65,.5],[72,.5],[69,.5],[67,2]]],
  ["きよし この よる",[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]],
  ["アルプス いちまんじゃく",[[60,.5],[60,.5],[62,.5],[64,.5],[60,.5],[64,.5],[62,1],[60,.5],[60,.5],[62,.5],[64,.5],[60,1],[59,1]]]];
-const trPick=a=>a[Math.floor(Math.random()*a.length)],trShuf=a=>a.slice().sort(()=>Math.random()-.5);
+const trShuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+/* おなじ もんだいが つづかないように、やまふだから 1まいずつ ひく */
+const trDeck=new WeakMap();
+const trPick=a=>{if(!Array.isArray(a)||a.length<4)return a[Math.floor(Math.random()*a.length)];let d=trDeck.get(a);if(!d||!d.length){d=trShuf(a);trDeck.set(a,d)}return d.pop()};
 function trBack(p,again,back){
   const row=el("div");row.className="row";
   if(again){const a=el("button","つぎの もんだい");a.type="button";a.addEventListener("click",again);row.append(a)}
   const b=el("button","もどる");b.type="button";b.className="sub";b.addEventListener("click",back||openTrain);row.append(b);p.append(row);
 }
-const TRAIN=[["なぞなぞ","こたえは ボタンを おすと でるよ",trNazo],["イントロ ドン","さいしょの おとで きょくを あてよう（おとは ちいさく）",trIntro],["わたしは だれ？","3つの ヒントで あてよう",trDare],["くるまの いろ あてっこ","なんだいめの くるまは なにいろ？",trKuruma],["まどの そと ビンゴ","みつけたら おして、1れつ そろえよう",trBingo],["おえかき クイズ","かいた えを あてて もらおう",trEkaki],["ジェスチャー","こえを ださずに からだで つたえよう",trGes],["ことば あそび","さかさ ことば、なかま はずれ など 7つ",trKotoba],["なにが きえた？","おぼえて、きえた ものを あてよう",trKieta]];
+const TRAIN=[["なぞなぞ","こたえは ボタンを おすと でるよ",trNazo],["イントロ ドン","さいしょの おとで きょくを あてよう",trIntro],["わたしは だれ？","3つの ヒントで あてよう",trDare],["くるまの いろ あてっこ","なんだいめの くるまは なにいろ？",trKuruma],["まどの そと ビンゴ","みつけたら おして、1れつ そろえよう",trBingo],["おえかき クイズ","かいた えを あてて もらおう",trEkaki],["ジェスチャー","こえを ださずに からだで つたえよう",trGes],["ことば あそび","さかさ ことば、なかま はずれ など 7つ",trKotoba],["なにが きえた？","おぼえて、きえた ものを あてよう",trKieta]];
 function openTrain(){
   if(miniRun)miniRun.stop();
   const p=menuPanel("でんしゃで あそぼう");
@@ -3750,25 +3753,37 @@ function trNazo(){
   p.append(qq,b,ans);trBack(p,trNazo);
 }
 function trIntro(){
-  const p=menuPanel("イントロ ドン"),[name,notes]=trPick(TR_SONG);let n=4,done=false;
-  let busy=0;const play=()=>{audio();const now=performance.now();if(now<busy)return;let at=0;setTimeout(()=>{},0);notes.slice(0,n).forEach(([m,d])=>{tone(440*Math.pow(2,(m-69)/12),d*.34,"triangle",.07,0,at);at+=d*.36});busy=now+at*1000};
-  const info=el("p","この きょくは なに？\nおとが ちいさいから、みみを ちかづけてね。（「おと：なし」だと きこえないよ）"),msg=el("p","");msg.style.cssText="font-size:1.2em;color:#ffd84d;min-height:1.6em";
+  const p=menuPanel("イントロ ドン"),[name,notes]=trPick(TR_SONG);let n=4,done=false,miss=0,busy=0;
+  const V=window._trV=window._trV||{v:1},VOL=[.1,.25,.45],VN=["ちいさい","ふつう","おおきい"];
+  const play=()=>{audio();const now=performance.now();if(now<busy)return;let at=.06;notes.slice(0,n).forEach(([m,d])=>{const f=880*Math.pow(2,(m-69)/12);tone(f,d*.34,"triangle",VOL[V.v],0,at);tone(f,d*.3,"square",VOL[V.v]*.22,0,at);at+=d*.36});busy=now+at*1000};
+  const info=el("p","この きょくは なに？\nまちがえても、つづきを きいて もう いちど こたえられるよ。"),msg=el("p","");msg.style.cssText="font-size:1.2em;color:#ffd84d;min-height:1.6em";
   const row=el("div");row.className="row";
   const a=el("button","♪ きく");a.type="button";a.addEventListener("click",play);
-  const m=el("button","もう すこし きく");m.type="button";m.className="sub";m.addEventListener("click",()=>{n=Math.min(notes.length,n+3);play()});
+  const m=el("button","もう すこし きく");m.type="button";m.className="sub";m.addEventListener("click",()=>{n=Math.min(notes.length,n+3);busy=0;play()});
+  const v=el("button","おとの おおきさ："+VN[V.v]);v.type="button";v.className="sub";v.style.width="100%";v.addEventListener("click",()=>{V.v=(V.v+1)%3;v.textContent="おとの おおきさ："+VN[V.v];busy=0;play()});
   row.append(a,m);
   const col=el("div");col.className="row";col.style.cssText="flex-direction:column;align-items:stretch;width:100%";
-  trShuf([name].concat(trShuf(TR_SONG.map(s=>s[0]).filter(x=>x!==name)).slice(0,2))).forEach(t=>{const b=el("button",t);b.type="button";
-    b.addEventListener("click",()=>{if(done)return;done=true;const ok=t===name;ok?SFX.item():SFX.hurt();msg.textContent=(ok?"せいかい！ ":"ざんねん！ ")+"「"+name+"」でした";n=notes.length;setTimeout(play,Math.max(700,busy-performance.now()+300))});col.append(b)});
-  p.append(info,row,col,msg);trBack(p,trIntro);setTimeout(play,400);
+  trShuf([name].concat(trShuf(TR_SONG.map(s=>s[0]).filter(x=>x!==name)).slice(0,3))).forEach(t=>{const b=el("button",t);b.type="button";
+    b.addEventListener("click",()=>{if(done)return;const ok=t===name;
+      if(ok){done=true;SFX.item();msg.textContent="せいかい！ 「"+name+"」"+(miss?"":"\n1かいで あたり！")}
+      else{miss++;b.disabled=true;SFX.hurt();if(miss>=2){done=true;msg.textContent="ざんねん！ 「"+name+"」でした"}else{msg.textContent="ちがうよ。つづきを きいて、もう いちど！";n=Math.min(notes.length,n+4)}}
+      if(done)n=notes.length;busy=0;setTimeout(play,700)});col.append(b)});
+  p.append(info);
+  if(!soundOn){const w=el("button","おとが「なし」に なって いるよ。\nここを おすと おとが でるよ");w.type="button";w.style.width="100%";w.addEventListener("click",()=>{$("sound").click();w.remove();busy=0;play()});p.append(w)}
+  p.append(row,v,col,msg);trBack(p,trIntro);setTimeout(play,400);
 }
 function trDare(){
-  const p=menuPanel("わたしは だれ？"),it=trPick(TR_DARE);let i=1;
-  const h=el("p","ヒント 1：わたしは "+it[1]),ans=el("p","");ans.style.cssText="font-size:1.3em;color:#ffd84d;min-height:1.6em";
-  const row=el("div");row.className="row";
-  const nx=el("button","つぎの ヒント");nx.type="button";nx.addEventListener("click",()=>{if(i<3){i++;h.textContent+="\nヒント "+i+"："+it[i];SFX.talk()}if(i>=3)nx.disabled=true});
-  const sh=el("button","こたえを みる");sh.type="button";sh.className="sub";sh.addEventListener("click",()=>{ans.textContent=it[0]+"（ヒント "+i+"こで わかったら "+(4-i)+"てん）";SFX.item();row.remove()});
-  row.append(nx,sh);p.append(h,row,ans);trBack(p,trDare);
+  const p=menuPanel("わたしは だれ？"),it=trPick(TR_DARE);let i=1,done=false;
+  const k=TR_DARE.indexOf(it),near=TR_DARE.filter((x,j)=>x!==it&&Math.abs(j-k)<=8);
+  const h=el("p","ヒント 1：わたしは "+it[1]),ans=el("p","");ans.style.cssText="font-size:1.2em;color:#ffd84d;min-height:3em";
+  const next=()=>{if(i<3){i++;h.textContent+="\nヒント "+i+"："+it[i]}if(i>=3)nx.disabled=true};
+  const nx=el("button","こたえずに つぎの ヒントを みる");nx.type="button";nx.className="sub";nx.style.width="100%";nx.addEventListener("click",()=>{if(done)return;next();SFX.talk()});
+  const col=el("div");col.style.cssText="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%";
+  trShuf([it[0]].concat(trShuf(near).slice(0,5).map(x=>x[0]))).forEach(t=>{const b=el("button",t);b.type="button";
+    b.addEventListener("click",()=>{if(done)return;
+      if(t===it[0]){done=true;nx.disabled=true;SFX.item();ans.textContent="せいかい！ 「"+it[0]+"」\nヒント "+i+"こで わかったから "+(4-i)+"てん！"}
+      else{b.disabled=true;SFX.hurt();if(i<3){next();ans.textContent="ちがうよ。つぎの ヒントを みて、もう いちど！"}else{done=true;ans.textContent="ざんねん！ こたえは「"+it[0]+"」"}}});col.append(b)});
+  p.append(el("p","ヒントを よんで、だれの ことか あてよう。\nまちがえても つぎの ヒントで もう いちど こたえられるよ。"),h,col,nx,ans);trBack(p,trDare);
 }
 function trKuruma(){
   const p=menuPanel("くるまの いろ あてっこ"),T=window._trK=window._trK||{hit:0,all:0},N=3+Math.floor(Math.random()*5);let guess=null,cnt=0;
@@ -3845,7 +3860,7 @@ function trNarabe(){const w=trPick(TR_WORD);let s=w;for(let i=0;i<20&&s===w;i++)
 function trNakama(){
   const p=menuPanel("なかま はずれ"),[ws,odd,why]=trPick(TR_NAKAMA),msg=el("p","");msg.style.cssText="font-size:1.1em;color:#ffd84d;min-height:3em";let done=false;
   const g=el("div");g.style.cssText="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%";
-  trShuf(ws).forEach(t=>{const b=el("button",t);b.type="button";b.addEventListener("click",()=>{if(done)return;done=true;const ok=t===odd;ok?SFX.item():SFX.hurt();msg.textContent=(ok?"せいかい！ ":"ざんねん！ こたえは「"+odd+"」。")+"\n"+why});g.append(b)});
+  trShuf(ws).forEach(t=>{const b=el("button",t);b.type="button";b.addEventListener("click",()=>{if(done)return;const ok=t===odd;if(ok){done=true;SFX.item();msg.textContent="せいかい！\n"+why}else{b.disabled=true;SFX.hurt();msg.textContent="ちがうよ。もう いちど かんがえて みよう！"}});g.append(b)});
   p.append(el("p","1つだけ なかまじゃ ない ものが あるよ。どれ？"),g,msg);trBack(p,trNakama,trKotoba);
 }
 function trItsu(){
@@ -3872,11 +3887,11 @@ function trKieta(){
   const info=el("p",n+"この ものを おぼえよう！\nおぼえたら ボタンを おしてね。（れんぞく せいかい "+T.lv+"かい）"),box=el("div");box.style.cssText="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;background:#fff8e6;border-radius:6px;padding:8px;box-sizing:border-box";
   const show=list=>{box.textContent="";list.forEach(it=>{const d=el("div");d.style.cssText="text-align:center;color:#1b1d2e;font-size:.7em";const im=itemImg(it);im.style.cssText="width:36px;height:36px;image-rendering:pixelated;display:block;margin:0 auto";d.append(im,document.createTextNode(it.name));box.append(d)})};
   show(set);
-  const ok=el("button","おぼえた！");ok.type="button";ok.style.width="100%";
+  const ok=el("button","おぼえた！");ok.type="button";ok.style.width="100%";let miss=false;
   const col=el("div");col.className="row";col.style.cssText="flex-direction:column;align-items:stretch;width:100%";
   ok.addEventListener("click",()=>{ok.remove();show(trShuf(set.filter(x=>x!==gone)));info.textContent="1つ きえたよ。なにが きえた？";
     trShuf([gone].concat(trShuf(ITEMS.filter(x=>!set.includes(x))).slice(0,2))).forEach(it=>{const b=el("button",it.name);b.type="button";
-      b.addEventListener("click",()=>{const hit=it===gone;hit?SFX.item():SFX.hurt();T.lv=hit?T.lv+1:0;info.textContent=(hit?"せいかい！ ":"ざんねん！ ")+"きえたのは「"+gone.name+"」";col.remove()});col.append(b)});
+      b.addEventListener("click",()=>{const hit=it===gone;if(hit){SFX.item();if(!miss)T.lv++;info.textContent="せいかい！ きえたのは「"+gone.name+"」";col.remove()}else{miss=true;T.lv=0;b.disabled=true;SFX.hurt();info.textContent="ちがうよ。もう いちど よく みて みよう！"}});col.append(b)});
     p.insertBefore(col,p.lastChild)});
   p.append(info,box,ok);trBack(p,trKieta);
 }
