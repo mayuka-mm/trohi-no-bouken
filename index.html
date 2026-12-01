@@ -160,7 +160,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・ほうさく";
+const VER="12がつ1にち・いねかり";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -835,7 +835,7 @@ function setupScreen(name){
     if(G.flags.abeTomo)G.npcs=G.npcs.filter(n=>n.id!=="abe");
     for(let x=0;x<5;x++)G.map.niigata1[5][x]=G.flags.yahiko?"p":x?".":"T";}
   if(name==="niigata4")G.npcs.push({id:"otosan",x:2*TILE,y:4*TILE,img:OTOSAN},{id:"omikuji",x:3*TILE+8,y:3*TILE,img:OMIKUJI},{id:"yucchan",x:6*TILE+2,y:3*TILE,img:YUCCHAN},{id:"abe",x:8*TILE,y:4*TILE,img:ABE},{id:"kaede",x:2*TILE,y:6*TILE,img:KAEDE},{id:"yuzu",x:3*TILE+2,y:6*TILE,img:YUZU},{id:"gelato",x:8*TILE,y:7*TILE,img:GELATOYA});
-  {const h=Object.values(HOSAKU).find(h=>h.scr===name);if(h&&kenDone(h.k))G.npcs.push({id:"hosaku",x:TILE,y:TILE,img:TATEFUDA})}
+  {const h=Object.values(HOSAKU).find(h=>h.scr===name);if(h&&kenDone(h.k))G.npcs.push({id:"hosaku",x:TILE,y:TILE,img:TATEFUDA});if(name==="niigata2"&&kenDone("niigata"))G.npcs.push({id:"kaede",x:5*TILE,y:2*TILE,img:KAEDE})}
   if(name==="niigata2")G.map.niigata2[0][5]=G.flags.clear_niigata2||kenDone("niigata")?"p":"T";
   if(name==="niigata3"){
     if(!kenDone("niigata")){G.map.niigata3[8][5]="T";G.boss={kind:"yukib",x:72,y:16,hp:12,dir:1,t:2.6,ball:null,ballT:1.2,ices:[],hitBy:-1,flash:0,calm:false};}
@@ -1344,7 +1344,8 @@ function talkTo(id){
   if(id==="omikuji"){const o=[["だいきち","すごい！ きっと いい ことが あるよ。"],["ちゅうきち","いい ちょうし。その まま すすもう。"],["しょうきち","ちいさな いい ことが みつかるよ。"],["きち","こつこつ やれば うまく いくよ。"]][Math.floor(Math.random()*4)];
     say([["2れい 4はくしゅ 1れい。\nパン パン パン パン！ みんなで おまいり した。"],["おみくじを ひいた。\n……「"+o[0]+"」！ "+o[1]]]);}
   if(id==="kaede"){
-    if(!kenDone("niigata"))say([["かえで","トロヒ、きたんだ！\nモヤの せいで、いねかりが できないの。"]]);
+    if(G.screen==="niigata2")say([["かえで","トロヒ、みて！ いなほが いっぱい。\nいねかり、いっしょに やろう！"],["かえで","きいろく みのった いねだけ かるんだよ。"]],startInekari);
+    else if(!kenDone("niigata"))say([["かえで","トロヒ、きたんだ！\nモヤの せいで、いねかりが できないの。"]]);
     else if(!f.yahiko)say([["かえで","トロヒ、すごい！ モヤが はれたよ。\nこれで いねかりが できる！"]]);
     else say([["かえで","いねかり、いっしょに やろう！\nきいろく みのった いねだけ かるんだよ。"]],startInekari);
   }
@@ -1627,7 +1628,7 @@ function afterSlide(){
     G.flags.niigataSeen=true;
     say([["トロヒ","ここが にいがたけん。\nたんぼが ひろい！ うみも みえる！"],["あっ、おとさんたちが いる！\nでも ひがしの ほうは くろい モヤで みえない。"]]);
   }
-  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]])}}
+  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]].concat(h.k==="niigata"?[["かえでが いねかりを して いる。\nはなしかけて みよう。"]]:[]))}}
   if(G.screen==="niigata4"&&!G.flags.yahikoSeen){
     G.flags.yahikoSeen=true;
     say([["みんなで やひこじんじゃに ついた！\nあかい おおきな とりいが たって いる。"],["みんなに はなしかけて みよう。\nかんばんの ところでは、みんなで しゃしんが とれるよ。"]]);
