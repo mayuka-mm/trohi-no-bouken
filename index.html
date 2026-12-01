@@ -160,7 +160,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・メッセージ2";
+const VER="12がつ1にち・あべさん";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -832,6 +832,7 @@ function setupScreen(name){
   if(/^niigata/.test(name))G.enemies.forEach(e=>{e.hp*=12;e.dmg=2});
   if(name==="niigata1"){G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1});
     if(!G.flags.yahiko)G.npcs.push({id:"otosan",x:2*TILE,y:4*TILE,img:OTOSAN},{id:"yucchan",x:6*TILE+2,y:3*TILE,img:YUCCHAN},{id:"abe",x:8*TILE,y:4*TILE,img:ABE},{id:"kaede",x:2*TILE,y:6*TILE,img:KAEDE},{id:"yuzu",x:3*TILE+2,y:6*TILE,img:YUZU});
+    if(G.flags.abeTomo)G.npcs=G.npcs.filter(n=>n.id!=="abe");
     for(let x=0;x<5;x++)G.map.niigata1[5][x]=G.flags.yahiko?"p":x?".":"T";}
   if(name==="niigata4")G.npcs.push({id:"otosan",x:2*TILE,y:4*TILE,img:OTOSAN},{id:"omikuji",x:3*TILE+8,y:3*TILE,img:OMIKUJI},{id:"yucchan",x:6*TILE+2,y:3*TILE,img:YUCCHAN},{id:"abe",x:8*TILE,y:4*TILE,img:ABE},{id:"kaede",x:2*TILE,y:6*TILE,img:KAEDE},{id:"yuzu",x:3*TILE+2,y:6*TILE,img:YUZU},{id:"gelato",x:8*TILE,y:7*TILE,img:GELATOYA});
   if(name==="niigata2")G.map.niigata2[0][5]=G.flags.clear_niigata2||kenDone("niigata")?"p":"T";
@@ -1329,7 +1330,7 @@ function talkTo(id){
   if(id==="daruma")say([["おおだるま","たかさきは だるまづくりで ゆうめい。\nにほんの だるまの やく 8わりが、ここで つくられて いると いわれて おる。"],["おおだるま","わしの まゆげは つる、ひげは かめの かたち。\nどちらも えんぎの いい いきもの じゃ。"]]);
   if(id==="yukib")say([["ゆきぼうず","にいがたの やまには、ふゆに ゆきが たくさん ふる。\nはるに なると ゆきが とけて、たんぼの みずに なるんじゃよ。"]]);
   if(id==="otosan"){
-    if(!kenDone("niigata"))say([["おとさん","おー、トロヒ！ よく きたね。"],["おとさん","ここは にいがたけん。たんぼが どこまでも つづいて いるだろ。\nでも ひがしの たんぼに、くろい モヤが でて いるんだ。"],["おとさん","きたの ゆきやまも ようすが おかしい。\nトロヒ、たのんだよ！"]]);
+    if(!kenDone("niigata"))say([["おとさん","おー、トロヒ！ よく きたね。"],["おとさん","ここは にいがたけん。たんぼが どこまでも つづいて いるだろ。\nでも ひがしの たんぼに、くろい モヤが でて いるんだ。"],["おとさん","きたの ゆきやまも ようすが おかしい。\nトロヒ、たのんだよ！"],["あべさん","トロヒ、いっしょに いくよ！"]],abeJoin);
     else if(!(f.miyage||{}).sasadango||!f.yahiko)say([["おとさん","やったな、トロヒ！ モヤが はれたよ。"],["おとさん","にいがたは、おこめの とれる りょうが にほんいち。\nはい、これは ささだんご。ささの はっぱで つつんだ おだんごだよ。"],["おみやげ「ささだんご」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["おとさん","よし、みんなで やひこじんじゃに いこう！\nにしの みちの さきだよ。さきに いってるね。"]],
       ()=>{f.miyage=f.miyage||{};f.miyage.sasadango=true;f.yahiko=true;save();SFX.item();if(G.screen==="niigata1"){G.npcs.forEach(n=>{if(n.id!=="hikouki")puff(n.x+8,n.y+8,6,"#ffffff")});G.npcs=G.npcs.filter(n=>n.id==="hikouki");for(let x=0;x<5;x++)G.map.niigata1[5][x]="p";paintBg()}updateGoal()});
     else say([["おとさん","やひこじんじゃは、やひこやまの ふもとに ある ふるい じんじゃ。\nここでは「2れい 4はくしゅ 1れい」で おまいり するんだ。"],["おとさん","にほんで いちばん ながい かわは、しなのがわ。\n367キロメートル あって、にいがたで にほんかいに ながれこむんだ。"],["おとさん","うみの むこうの さどがしまには、トキという とりが いる。\nむかしの きんざんは せかいいさん なんだよ。けんちょうが あるのは にいがたし。"]]);
@@ -1348,7 +1349,7 @@ function talkTo(id){
     else say([["ゆづ","ジェラート たべたい！\nトロヒは なにあじに する？"]]);
   }
   if(id==="abe"){
-    if(!kenDone("niigata")||!f.yahiko)say([["あべさん","トロヒくん、いらっしゃい！\nモヤで みんな こまって いるんだ。きを つけて いくんだよ。"]]);
+    if(!kenDone("niigata")||!f.yahiko)say([["あべさん","トロヒ、いらっしゃい！\nモヤで みんな こまって いるんだ。"],["あべさん","モヤはらし、いっしょに いくよ！"]],abeJoin);
     else if(!f.abeOrei)say([["あべさん","たすかったよ、ありがとう！\nこれ、もって いって。"],["30コイン もらった！"]],()=>{f.abeOrei=true;f.coins=(f.coins||0)+30;save();SFX.clink()});
     else say([["あべさん","おおきな とりい だろう。\nみんなで くると たのしいね。"]]);
   }
@@ -1885,7 +1886,7 @@ function update(dt){
         G.parts.push({x:pl.x+4+Math.random()*8,y:pl.y+13,vx:(Math.random()-.5)*10,vy:-6,t:.4,col:"#ffffff",size:2});
       if(ice&&!pl.moving&&Math.random()<.3)
         G.parts.push({x:pl.x+4+Math.random()*8,y:pl.y+14,vx:0,vy:-4,t:.3,col:"#ffffff",size:1});
-      if(G.flags.moko){G.trail.push([pl.x,pl.y]);if(G.trail.length>40)G.trail.shift()}
+      if(G.flags.moko||abeWith()){G.trail.push([pl.x,pl.y]);if(G.trail.length>40)G.trail.shift()}
     }
   }
   /* 出口 */
@@ -1950,6 +1951,7 @@ function update(dt){
     if(overlap(plBox(),box)&&e.flash<=0)hurt(e.dmg||1,e.x,e.y);
   });
   {const bd=buddy();if(bd==="moko")updMoko(dt);else if(bd==="guri")updGuri(dt);else if(bd==="shizuku")updShizuku(dt)}
+  if(abeWith())updAbe(dt);
   G.enemies=G.enemies.filter(e=>{
     if(e.hp>0)return true;
     puff(e.x+8,e.y+8);freeCritter(e.x+3,e.y+6);SFX.poof();
@@ -2975,6 +2977,8 @@ function renderWorld(){
     const fin=G.flags.mokoFinal,imgs=fin?MOKO3:G.flags.mokoEvo?MOKO2:MOKO,fr=pl.moving||(M&&M.atk>0)||fin?Math.floor(G.time*8)%2:0;
     list.push({y:pos[1],draw(){w.drawImage(imgs[fr],Math.round(pos[0]+(fin?-1:G.flags.mokoEvo?0:1)),Math.round(pos[1]+(fin?3:4)))}});
   }
+  if(abeWith()){let pos=abePos();const M=G.ab;if(M&&M.atk>0){const k=1-Math.abs(M.atk-.15)/.15;pos=[pos[0]+(M.ax-pos[0])*k,pos[1]+(M.ay-pos[1])*k]}
+    const bob=pl.moving&&Math.floor(G.time*8)%2?1:0;list.push({y:pos[1],draw(){w.drawImage(ABE,Math.round(pos[0]),Math.round(pos[1]-bob))}})}
   list.push({y:pl.y,draw:drawHero});
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
   if(G.cha)drawCha(G.cha);
@@ -5261,6 +5265,27 @@ function openMsg(){
   p.append(box,lead,col);
   const b=el("button","もどる");b.type="button";b.className="sub";b.addEventListener("click",openBag);p.append(b);
   setTimeout(()=>{box.scrollTop=box.scrollHeight;next()},50);
+}
+/* ---------- あべさん：にいがたの モヤはらしに いっしょに ついて くる ---------- */
+function abeWith(){const f=G.flags;return !!f.abeTomo&&!f.yahiko&&/^niigata[123]$/.test(G.screen)}
+function abePos(){const t=G.trail,idx=t.length-38;return idx>=0?t[idx]:(t[0]?[t[0][0]-8,t[0][1]+4]:[pl.x-18,pl.y+4])}
+function abeJoin(){
+  const f=G.flags;if(f.abeTomo||f.yahiko)return;
+  f.abeTomo=true;save();G.npcs=G.npcs.filter(n=>n.id!=="abe");G.trail=[];G.ab=null;SFX.item();toast("あべさんが いっしょに きて くれる！");
+}
+function updAbe(dt){
+  const M=G.ab||(G.ab={cd:1.5,atk:0,ax:0,ay:0,said:false});if(M.atk>0)M.atk-=dt;
+  if(G.mode!=="play")return;
+  M.cd-=dt;
+  if(M.cd<=0){
+    const [ax,ay]=abePos();
+    const e=G.enemies.find(e=>e.hp>0&&Math.hypot(e.x-ax,e.y-ay)<50);
+    if(e){e.hp-=8;e.flash=.2;SFX.hit();M.atk=.3;M.ax=e.x;M.ay=e.y;M.cd=2.6;
+      const a=Math.atan2(e.y-ay,e.x-ax);e.kx=Math.cos(a)*120;e.ky=Math.sin(a)*120;e.kt=.16;puff(e.x+8,e.y+8,6,"#f1dfa8")}
+    else M.cd=.3;
+  }
+  const B=G.boss;
+  if(B&&B.kind==="yukib"&&!B.calm&&B.ball&&!M.said){M.said=true;toast("あべさん「トロヒ、ゆきだまを たたけ！」")}
 }
 function openCameraQuiz(){
   const f=G.flags,p=menuPanel("とくべつ なぞなぞ");
