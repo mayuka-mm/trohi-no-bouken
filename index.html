@@ -88,7 +88,7 @@ canvas#c{display:block;width:100%;height:100%;image-rendering:pixelated}
   <div id="btnWrap">
     <button id="a" type="button">はなす</button>
     <button id="bag" type="button">もちもの</button>
-    <button id="sound" type="button">おと：あり</button>
+    <button id="sound" type="button">おと：なし</button>
   </div>
 </div>
 
@@ -178,7 +178,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・みえ";
+const VER="12がつ1にち・おとなし";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -760,7 +760,7 @@ const CHEST=[tileCanvas(g=>{px(g,"#8a5a2b",1,4,14,11);px(g,"#b37a3d",2,5,12,4);p
   tileCanvas(g=>{px(g,"#5e3c1c",1,6,14,9);px(g,"#b37a3d",1,2,14,4);px(g,"#2d1c0c",3,7,10,4)})];
 
 /* ---------- 音 ---------- */
-let ac=null,soundOn=true;
+let ac=null,soundOn=false;
 function audio(){
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){}
   if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}
