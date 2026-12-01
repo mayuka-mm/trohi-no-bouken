@@ -160,7 +160,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・やひこ";
+const VER="12がつ1にち・ほうさく";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -835,6 +835,7 @@ function setupScreen(name){
     if(G.flags.abeTomo)G.npcs=G.npcs.filter(n=>n.id!=="abe");
     for(let x=0;x<5;x++)G.map.niigata1[5][x]=G.flags.yahiko?"p":x?".":"T";}
   if(name==="niigata4")G.npcs.push({id:"otosan",x:2*TILE,y:4*TILE,img:OTOSAN},{id:"omikuji",x:3*TILE+8,y:3*TILE,img:OMIKUJI},{id:"yucchan",x:6*TILE+2,y:3*TILE,img:YUCCHAN},{id:"abe",x:8*TILE,y:4*TILE,img:ABE},{id:"kaede",x:2*TILE,y:6*TILE,img:KAEDE},{id:"yuzu",x:3*TILE+2,y:6*TILE,img:YUZU},{id:"gelato",x:8*TILE,y:7*TILE,img:GELATOYA});
+  {const h=Object.values(HOSAKU).find(h=>h.scr===name);if(h&&kenDone(h.k))G.npcs.push({id:"hosaku",x:TILE,y:TILE,img:TATEFUDA})}
   if(name==="niigata2")G.map.niigata2[0][5]=G.flags.clear_niigata2||kenDone("niigata")?"p":"T";
   if(name==="niigata3"){
     if(!kenDone("niigata")){G.map.niigata3[8][5]="T";G.boss={kind:"yukib",x:72,y:16,hp:12,dir:1,t:2.6,ball:null,ballT:1.2,ices:[],hitBy:-1,flash:0,calm:false};}
@@ -1331,13 +1332,14 @@ function talkTo(id){
   if(id==="saru")say([["さんびきの サル","なすは、うしが たくさん いる こうげん。\nおいしい ぎゅうにゅうが とれるんだ。おんせんも あるよ。ウキッ！"]]);
   if(id==="daruma")say([["おおだるま","たかさきは だるまづくりで ゆうめい。\nにほんの だるまの やく 8わりが、ここで つくられて いると いわれて おる。"],["おおだるま","わしの まゆげは つる、ひげは かめの かたち。\nどちらも えんぎの いい いきもの じゃ。"]]);
   if(id==="yukib")say([["ゆきぼうず","にいがたの やまには、ふゆに ゆきが たくさん ふる。\nはるに なると ゆきが とけて、たんぼの みずに なるんじゃよ。"]]);
+  if(id==="hosaku"){const h=hosakuHere();if(h)say([["たてふだ",h.info]])}
   if(id==="otosan"){
     if(!kenDone("niigata"))say([["おとさん","おー、トロヒ！ よく きたね。"],["おとさん","ここは にいがたけん。たんぼが どこまでも つづいて いるだろ。\nでも ひがしの たんぼに、くろい モヤが でて いるんだ。"],["おとさん","きたの ゆきやまも ようすが おかしい。\nトロヒ、たのんだよ！"],["あべさん","トロヒ、いっしょに いくよ！"]],abeJoin);
     else if(!(f.miyage||{}).sasadango||!f.yahiko)say([["おとさん","やったな、トロヒ！ モヤが はれたよ。"],["おとさん","にいがたは、おこめの とれる りょうが にほんいち。\nはい、これは ささだんご。ささの はっぱで つつんだ おだんごだよ。"],["おみやげ「ささだんご」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["おとさん","よし、みんなで やひこじんじゃに いこう！"]],
       ()=>{f.miyage=f.miyage||{};f.miyage.sasadango=true;f.yahiko=true;save();SFX.item();if(G.screen==="niigata1"){for(let x=0;x<5;x++)G.map.niigata1[5][x]="p";flyTo("niigata4","w")}updateGoal()});
     else say([["おとさん","やひこじんじゃは、やひこやまの ふもとに ある ふるい じんじゃ。\nここでは「2れい 4はくしゅ 1れい」で おまいり するんだ。"],["おとさん","にほんで いちばん ながい かわは、しなのがわ。\n367キロメートル あって、にいがたで にほんかいに ながれこむんだ。"],["おとさん","うみの むこうの さどがしまには、トキという とりが いる。\nむかしの きんざんは せかいいさん なんだよ。けんちょうが あるのは にいがたし。"]]);
   }
-  if(id==="gelato"){const fl=["ミルク","いちご","チョコ","まっちゃ"][Math.floor(Math.random()*4)];
+  if(id==="gelato"){const fl=["ミルク","いちご","チョコ","いちごミルク"][Math.floor(Math.random()*4)];
     say([["ジェラートやさん","いらっしゃい！ きょうは なにあじに する？"],["おとさんが みんなの ぶんを たのんで くれた！\n"+fl+"あじの ジェラートを たべた。つめたくて おいしい！"]],()=>{G.hp=G.maxHp;SFX.heart();toast("ハートが ぜんぶ もどった！")});}
   if(id==="omikuji"){const o=[["だいきち","すごい！ きっと いい ことが あるよ。"],["ちゅうきち","いい ちょうし。その まま すすもう。"],["しょうきち","ちいさな いい ことが みつかるよ。"],["きち","こつこつ やれば うまく いくよ。"]][Math.floor(Math.random()*4)];
     say([["2れい 4はくしゅ 1れい。\nパン パン パン パン！ みんなで おまいり した。"],["おみくじを ひいた。\n……「"+o[0]+"」！ "+o[1]]]);}
@@ -1625,6 +1627,7 @@ function afterSlide(){
     G.flags.niigataSeen=true;
     say([["トロヒ","ここが にいがたけん。\nたんぼが ひろい！ うみも みえる！"],["あっ、おとさんたちが いる！\nでも ひがしの ほうは くろい モヤで みえない。"]]);
   }
+  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]])}}
   if(G.screen==="niigata4"&&!G.flags.yahikoSeen){
     G.flags.yahikoSeen=true;
     say([["みんなで やひこじんじゃに ついた！\nあかい おおきな とりいが たって いる。"],["みんなに はなしかけて みよう。\nかんばんの ところでは、みんなで しゃしんが とれるよ。"]]);
@@ -2921,6 +2924,7 @@ function renderWorld(){
   G.chests.forEach(c=>w.drawImage(CHEST[chestOpen(c)?1:0],c.tx*TILE,c.ty*TILE));
   if(G.screen.startsWith("hino"))drawVents();
   if(G.screen==="mura"&&G.flags.cleared)drawMatsuri();
+  drawHosaku();
   const list=[];
   G.npcs.forEach(n=>list.push({y:n.y,draw(){
     if(n.id==="moko"){w.drawImage(MOKO[Math.floor(G.time*8)%2],n.x+Math.round(Math.sin(G.time*30)),n.y)}
@@ -5292,6 +5296,35 @@ function updAbe(dt){
   }
   const B=G.boss;
   if(B&&B.kind==="yukib"&&!B.calm&&B.ball&&!M.said){M.said=true;toast("あべさん「トロヒ、ゆきだまを たたけ！」")}
+}
+/* ---------- ほうさく：けんの ボスを たおすと、まえの はたけが みのる ---------- */
+const HOSAKU={
+ niigata:{k:"niigata",scr:"niigata2",kind:"ine",line:"モヤが はれて、たんぼは ほうさく！\nきんいろの いなほが かぜに ゆれて いる。",info:"にいがたの おこめ\nコシヒカリの いねかりは 9がつ ごろ。"},
+ nagano:{k:"nagano",scr:"nagano2",kind:"ringo",line:"モヤが はれて、りんごばたけは ほうさく！\nあかい りんごが たくさん なって いる。",info:"ながのの りんご\n8がつ ごろから とれはじめる。\n「ふじ」は 11がつ ごろ。"},
+ gunma:{k:"gunma",scr:"gunma2",kind:"kyabetsu",line:"モヤが はれて、キャベツばたけは ほうさく！\nまるい キャベツが ずらりと ならんで いる。",info:"ぐんまの キャベツ（つまごい）\nとれるのは 7がつ〜10がつ ごろ。"},
+ tochigi:{k:"tochigi",scr:"tochigi2",kind:"ichigo",line:"モヤが はれて、いちごばたけは ほうさく！\nあかい いちごが たくさん なって いる。",info:"とちぎの いちご\nとれるのは 12がつ〜5がつ ごろ。\nふゆから はるの くだもの だよ。"},
+ ibaraki:{k:"ibaraki",scr:"ibaraki2",kind:"renkon",line:"モヤが はれて、れんこんばたけは ほうさく！\nおおきな はっぱが かぜに ゆれて いる。",info:"いばらきの れんこん\n1ねんじゅう とれるけど、\nおいしい じきは あきから ふゆ。"},
+ saitama:{k:"saitama",scr:"saitama2",kind:"negi",line:"モヤが はれて、ねぎばたけは ほうさく！\nあおい ねぎが まっすぐ のびて いる。",info:"さいたまの ねぎ（ふかや）\nおいしい じきは 12がつ〜3がつ ごろ。\nさむく なると あまく なるよ。"},
+ chiba:{k:"chiba",scr:"chiba2",kind:"rakka",line:"モヤが はれて、らっかせいばたけは ほうさく！\nみどりの はっぱが いちめんに ひろがって いる。",info:"ちばの らっかせい\nほりだすのは 9がつ〜11がつ ごろ。\nみは つちの なかに できるよ。"},
+ shizuoka:{k:"shizuoka",scr:"shizu2",kind:"cha",line:"モヤが はれて、ちゃばたけは ほうさく！\nきみどりの しんめが かぜに ゆれて いる。",info:"しずおかの おちゃ\nその としの さいしょの「いちばんちゃ」は、\n4がつの おわり〜5がつの はじめに つむよ。"}
+};
+const TATEFUDA=tileCanvas(g=>{px(g,"#7b5128",7,9,2,7);px(g,"#fff0cf",2,2,12,8);px(g,"#7b5128",2,2,12,1);px(g,"#7b5128",2,9,12,1);px(g,"#7b5128",4,4,8,1);px(g,"#7b5128",4,6,6,1)});
+function hosakuHere(){const h=Object.values(HOSAKU).find(h=>h.scr===G.screen);return h&&kenDone(h.k)?h:null}
+function drawHosaku(){
+  const h=hosakuHere();if(!h)return;
+  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
+    const t=tileAt(x,y);if(x===1&&y===1)continue;
+    if(h.kind==="cha"?t!=="c":(t!=="."&&t!==","))continue;
+    const ox=x*TILE,oy=y*TILE,s=Math.round(Math.sin(G.time*2.4+x*.9+y*.5)*1.2),R=(c,a,b,ww,hh)=>{w.fillStyle=c;w.fillRect(ox+a,oy+b,ww,hh)};
+    if(h.kind==="ine"){for(let i=0;i<4;i++){const bx=2+i*4;R("#b9a13a",bx,8,1,7);R("#ffd84d",bx+s-1,4,2,4);R("#f2b632",bx+s,3,1,2)}}
+    else if(h.kind==="ringo"){R("#6d4426",7,10,2,5);R("#2f8a3a",3,3,10,8);R("#3fa348",4+s,2,8,2);R("#e6483d",4,6,2,2);R("#e6483d",9,5,2,2);R("#e6483d",7,8,2,2);R("#ffffff",4,6,1,1);R("#ffffff",9,5,1,1)}
+    else if(h.kind==="kyabetsu"){R("#4c9a45",2,12,12,2);R("#7fc96a",3,7,10,6);R("#a8e08a",5,8,6,4);R("#d4f2b8",7+s,9,2,2)}
+    else if(h.kind==="ichigo"){R("#2f8a3a",2,8,12,6);R("#58b84a",4+s,7,3,2);R("#58b84a",10+s,7,3,2);R("#e6483d",3,11,2,3);R("#e6483d",8,12,2,3);R("#e6483d",12,10,2,3);R("#ffffff",6+s,6,2,2)}
+    else if(h.kind==="renkon"){R("#3e7fb5",1,9,14,6);R("#3fa348",2+s,5,7,4);R("#58b84a",9+s,8,5,3);R("#f7a8c8",11+s,3,3,3);R("#ffd84d",12+s,4,1,1)}
+    else if(h.kind==="negi"){for(let i=0;i<4;i++){const bx=2+i*4;R("#fff8e6",bx,11,2,4);R("#3fa348",bx,5,2,6);R("#2f8a3a",bx+s,3,1,3)}}
+    else if(h.kind==="rakka"){R("#b98a4e",2,13,12,2);R("#3fa348",2,8,12,5);R("#58b84a",3+s,7,4,2);R("#58b84a",9+s,7,4,2);R("#ffd84d",5,9,1,1);R("#ffd84d",11,10,1,1)}
+    else{R("#c8f08a",2+s,2,2,1);R("#c8f08a",6+s,3,2,1);R("#c8f08a",10+s,2,2,1);R("#c8f08a",13+s,3,2,1);R("#c8f08a",4,5,1,1);R("#c8f08a",9,6,1,1)}
+  }
 }
 function openCameraQuiz(){
   const f=G.flags,p=menuPanel("とくべつ なぞなぞ");
