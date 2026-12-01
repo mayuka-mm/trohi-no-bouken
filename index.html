@@ -163,7 +163,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・とやま";
+const VER="12がつ1にち・メッセージ3";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -5290,7 +5290,15 @@ function msgStarters(){
    ["てきが つよいよ","そっか。\nどんな かんじ？",[["なんかいも やられた","それでも また いくんだね。\nその きもちが すごいよ。"],["ちょっと こわい","こわいと おもうのは、ちゃんと みて いるから だよ。\nいちど はなれても いいからね。"]]],
    ["いま "+h+"に いるよ",h+"かあ。\nどんな ところ？",[["けしきが きれい","いいなあ。\nしゃしんが とれたら みせてね。"],["ひとが やさしい","よかった。\nママも あんしん したよ。"]]],
    [b+"も げんきだよ","よかった。\n"+b+"と なかよく やってる？",[["いつも いっしょ","たのもしいね。\n"+b+"に よろしくね。"],["たまに けんか する","ふふ。\nなかが いいから けんかも するんだよ。"]]],
-   ["ママ だいすき","ママも トロヒが だいすきだよ。\nきゅうに どうしたの？",[["いいたく なった","うれしいな。\nいまので ママ、げんきが でたよ。"],["ちょっと さみしく なった","そっか。\nはなれて いても、ママは ここに いるよ。"]]]];
+   ["ママ だいすき","ママも トロヒが だいすきだよ。\nきゅうに どうしたの？",[["いいたく なった","うれしいな。\nいまので ママ、げんきが でたよ。"],["ちょっと さみしく なった","そっか。\nはなれて いても、ママは ここに いるよ。"]]],
+   ["きょう なに たべた？","カレーを つくったよ。\nトロヒは？",[["おみやげを たべた","おいしかった？\nよかったね。"],["まだ たべてない","ちゃんと たべてね。"]]],
+   ["あたらしい けんを つくったよ","すごい！\nどんな けん？",[["つよい けん","たのもしいね。\nけがだけは しないでね。"],["かっこいい けん","みて みたいな。\nかえったら みせてね。"]]],
+   ["コインが たまったよ","がんばったんだね。\nなにに つかうの？",[["くすりを かう","しっかり してるね。"],["まだ ためる","ふふ。\nたのしみだね。"]]],
+   ["ハートが へっちゃった","だいじょうぶ？\nやすめる ところは ある？",[["くすりを のむ","うん、そうして。\nむりは しないでね。"],["だいじょうぶ","よかった。\nでも きを つけてね。"]]],
+   ["しゃしん とったよ","みたい！\nだれと とったの？",[["みんなと","いいね。\nかえったら みせてね。"],["ひとりで","けしきが きれいだったんだね。"]]],
+   ["つぎは どこに いこうかな","いきたい ところは あるの？",[["うみが みたい","うみ、いいね。\nママも すき。"],["やまに のぼりたい","たかい ところは きもちいいよね。"]]],
+   ["かえりたく なった","いつでも かえって おいで。\nどうしたの？",[["ママに あいたい","ママも あいたいよ。\nむらで まってるね。"],["ちょっと つかれた","そっか。\nゆっくり やすもうね。"]]],
+   ["クイズ せいかい したよ","すごい！\nむずかしかった？",[["かんたんだった","さすがだね。"],["ちょっと むずかしい","それでも できたんだね。\nえらいよ。"]]]];
 }
 function openMsg(){
   if(miniRun)miniRun.stop();
@@ -5318,7 +5326,10 @@ function openMsg(){
   };
   const next=()=>{if(!p.contains(box))return;const nw=msgNew();if(nw.length){run(nw[0]);return}
     col.textContent="";lead.textContent="ママに おくる ことばを えらぼう";
-    trShuf(msgStarters()).slice(0,3).forEach(([t,r,c2])=>{const x=el("button",t);x.type="button";x.className="sub";x.addEventListener("click",()=>{keep(1,t);save();bubble(1,t);tone(880,.06,"triangle",.05);mama([r],()=>ask(c2,b=>mama([c2[b][1]],next)))});col.append(x)})};
+    const all=trShuf(msgStarters());let at=0;
+    const show=()=>{col.textContent="";for(let i=0;i<4;i++){const [t,r,c2]=all[(at+i)%all.length];const x=el("button",t);x.type="button";x.className="sub";x.addEventListener("click",()=>{keep(1,t);save();bubble(1,t);tone(880,.06,"triangle",.05);mama([r],()=>ask(c2,b=>mama([c2[b][1]],next)))});col.append(x)}
+      const more=el("button","ほかの ことばを みる");more.type="button";more.addEventListener("click",()=>{at=(at+4)%all.length;show()});col.append(more)};
+    show()};
   p.append(box,lead,col);
   const b=el("button","もどる");b.type="button";b.className="sub";b.addEventListener("click",openBag);p.append(b);
   setTimeout(()=>{box.scrollTop=box.scrollHeight;next()},50);
