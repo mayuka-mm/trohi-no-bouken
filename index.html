@@ -175,7 +175,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・あいち";
+const VER="12がつ1にち・ちぽ";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -712,7 +712,7 @@ function photoImg(k){
   if(k==="kanagawa")drawMon(g);
   if(k==="shizuoka"){drawFuji(g);g.fillStyle="#62bd4d";g.fillRect(0,48,176,36);for(let y=52;y<84;y+=9){g.fillStyle="#2f8a3a";g.fillRect(0,y,176,5);g.fillStyle="#58b84a";g.fillRect(0,y,176,1)}}
   g.restore();
-  const T=HERO.down[1],who=k==="yamanashi"?[JIIJI,BAABA,T,NAUYU,MOTHER]:k==="kanagawa"?[MOMOJII,MOMOBAA,AKANEBAA,T,HARUNA,HARUMAMA]:k==="shizuoka"?[T,CHAKO]:k==="aichi"?[T,ANAGO]:k==="gifu"?[T,GHIDA]:k==="fukui"?[T,HAKASE]:k==="ishikawa"?[T,MATSU]:k==="toyama"?[T,TOMI]:k==="niigata"?[OTOSAN,KAEDE,T,YUZU,ABE]:k==="nagano"?[T,AZUSA]:k==="gunma"?[T,YUNO]:k==="tochigi"?[T,ICHIKA]:k==="ibaraki"?[T,MITO]:k==="saitama"?[T,KOBATO]:k==="chiba_shachi"?[SHIIKU,T,PAPA]:k==="chiba"?(G.flags.kuro?[PAPA,T,MASAMUNE,KURONEKO]:[PAPA,T,MASAMUNE]):k==="tokyo"?[T,MIYAKO]:/^tokyo_/.test(k)?[NACCHAN,T,ICCHAN,SHOUCHAN]:[T];
+  const T=HERO.down[1],who=k==="yamanashi"?[JIIJI,BAABA,T,NAUYU,MOTHER]:k==="kanagawa"?[MOMOJII,MOMOBAA,AKANEBAA,T,HARUNA,HARUMAMA]:k==="shizuoka"?[T,CHAKO]:k==="aichi"?[CHIPO,CHIPODOG,T,ANAGO]:k==="gifu"?[T,GHIDA]:k==="fukui"?[T,HAKASE]:k==="ishikawa"?[T,MATSU]:k==="toyama"?[T,TOMI]:k==="niigata"?[OTOSAN,KAEDE,T,YUZU,ABE]:k==="nagano"?[T,AZUSA]:k==="gunma"?[T,YUNO]:k==="tochigi"?[T,ICHIKA]:k==="ibaraki"?[T,MITO]:k==="saitama"?[T,KOBATO]:k==="chiba_shachi"?[SHIIKU,T,PAPA]:k==="chiba"?(G.flags.kuro?[PAPA,T,MASAMUNE,KURONEKO]:[PAPA,T,MASAMUNE]):k==="tokyo"?[T,MIYAKO]:/^tokyo_/.test(k)?[NACCHAN,T,ICCHAN,SHOUCHAN]:[T];
   const gap=36,x0=Math.round(176-who.length*gap/2);
   who.forEach((im,i)=>{const x=x0+i*gap+2,y=168-36;g.fillStyle="rgba(0,0,0,.22)";g.fillRect(x+4,y+30,24,4);g.drawImage(im,x,y,32,32)});
   return c;
@@ -875,7 +875,7 @@ function setupScreen(name){
   if(/^ibaraki/.test(name))G.enemies.forEach(e=>{e.hp*=8;e.dmg=2});
   G.okita=false;
   if(/^aichi/.test(name))G.enemies.forEach(e=>{e.hp*=17;e.dmg=2});
-  if(name==="aichi1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"anago",x:2*TILE,y:4*TILE,img:ANAGO},{id:"agia",x:8*TILE,y:4*TILE,img:AGIA});
+  if(name==="aichi1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"anago",x:2*TILE,y:4*TILE,img:ANAGO},{id:"agia",x:8*TILE,y:4*TILE,img:AGIA},{id:"chipo",x:2*TILE,y:6*TILE,img:CHIPO},{id:"chipodog",x:3*TILE+2,y:6*TILE,img:CHIPODOG});
   if(name==="aichi2")G.map.aichi2[0][5]=G.flags.clear_aichi2||kenDone("aichi")?"p":"T";
   if(name==="aichi3"){
     if(!kenDone("aichi")){G.map.aichi3[8][5]="T";G.boss={kind:"shachi",x:72,y:42,hp:10,a:-1.57,dir:1,pause:0,rev:5,inv:0,hitBy:-1,flash:0,calm:false};}
@@ -1448,6 +1448,13 @@ function talkTo(id){
   if(id==="saru")say([["さんびきの サル","なすは、うしが たくさん いる こうげん。\nおいしい ぎゅうにゅうが とれるんだ。おんせんも あるよ。ウキッ！"]]);
   if(id==="daruma")say([["おおだるま","たかさきは だるまづくりで ゆうめい。\nにほんの だるまの やく 8わりが、ここで つくられて いると いわれて おる。"],["おおだるま","わしの まゆげは つる、ひげは かめの かたち。\nどちらも えんぎの いい いきもの じゃ。"]]);
   if(id==="shachi")say([["きんの しゃちほこ","わしは しゃちほこ。あたまは トラ、からだは さかなの、そうぞうの いきものじゃ。"],["きんの しゃちほこ","うみの みずを すいあげて、ひに かける。\nそう やって、おしろを かじから まもると いわれて おるんじゃよ。"]]);
+  if(id==="chipo"){
+    if(!f.chipoMet)say([["ちぽ","あれ、もしかして トロヒくん？\nママから はなしを きいてるよ。"],["ちぽ","ママとは だいがくの ときからの ともだち なの。\nこの こは うちの あかちゃん。となりは うちの ワンちゃん だよ。"]],()=>{f.chipoMet=true;save()});
+    else if(!kenDone("aichi"))say([["ちぽ","モヤで おさんぽも できなくて……\nトロヒくん、きを つけてね。"]]);
+    else if(!f.chipoOrei)say([["ちぽ","トロヒくん、すごいね！ モヤが はれたよ。\nあかちゃんも にこにこ してる。"],["ちぽ","これ、たびの とちゅうで つかって。\nママに よろしくね。"],["くすりを 1つ もらった！"]],()=>{f.chipoOrei=true;f.potions=(f.potions||0)+1;save();SFX.item()});
+    else say([["ちぽ","あかちゃんと ワンちゃんと、まいにち にぎやか だよ。\nまた あそびに きてね。"]]);
+  }
+  if(id==="chipodog")say([["ワンちゃん","ワン！ ワン！\n（しっぽを ぶんぶん ふって いる）"],["あたまを なでた。\nワンちゃんは うれしそうに めを ほそめた。"]],()=>{SFX.heart();if(G.hp<G.maxHp){G.hp=Math.min(G.maxHp,G.hp+1);toast("げんきが でた！ ハートが 1つ もどった")}});
   if(id==="anago"){
     if(!kenDone("aichi"))say([["あんないにんの ナゴ","ようこそ、あいちけんへ！\nここは なごや。おしろの やねに、きんの しゃちほこが のって いるんだ。"],["あんないにんの ナゴ","でも ひがしの きくばたけに、くろい モヤが でて いるんだ。"],["あんないにんの ナゴ","その さきでは、しゃちほこが みずを ふきだして あばれて いるって……\nトロヒ、きを つけてね。"]]);
     else if(!(f.miyage||{}).uirou)say([["あんないにんの ナゴ","モヤが はれた！ ありがとう、トロヒ。\nはい、これは なごやの ういろう。こめの こなと さとうを まぜて、むして つくる おかし だよ。"],["あんないにんの ナゴ","あいちけんは、こうじょうで つくる ものの きんがくが、1977ねんから ずっと にほんいち。\nとくに じどうしゃづくりが さかん なんだ。"],["おみやげ「なごやの ういろう」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["あんないにんの ナゴ","そうだ、こうじょうの ギアさんが くるまづくりを させて くれるって。\nはなしかけて みて。"]],
@@ -5449,6 +5456,7 @@ function msgNew(){
   const f=G.flags,seen=f.msgSeen||{},out=[];
   if(!seen.hello)return ["hello"];
   Object.keys(KEN).forEach(k=>{if(kenDone(k)&&MSG_KEN[k]&&!seen["k_"+k])out.push("k_"+k)});
+  if(f.chipoMet&&!seen.chipo)out.push("chipo");
   Object.keys(f.todokeSeen||{}).forEach(k=>{if(MIYAGE[k]&&!seen["t_"+k])out.push("t_"+k)});
   return out;
 }
@@ -5512,6 +5520,7 @@ function openMsg(){
       const done=Object.keys(KEN).filter(k=>kenDone(k)&&MSG_KEN[k]);done.slice(0,-1).forEach(k=>f.msgSeen["k_"+k]=true);Object.keys(f.todokeSeen||{}).forEach(k=>f.msgSeen["t_"+k]=true);save();
       mama(["トロヒ、ママだよ。","たびの あいだ、ここで おはなし しようね。"],next);return}
     if(id.startsWith("k_")){const k=id.slice(2),[c1,q,c2]=MSG_KEN[k];mama([KEN[k].name+"の モヤを はらったんだね！\nおつかれさま。どうだった？"],()=>two(c1,q,c2));return}
+    if(id==="chipo"){const c=[["あかちゃんが いた","かわいかったでしょう。\nママも あいたいな。"],["ワンちゃんを なでた","しばいぬ みたいな こ だよね。\nよろこんで いたでしょう。"]];mama(["ちぽに あったんだって？\nママの だいがくの ときからの ともだち なんだよ。"],()=>ask(c,b=>mama([c[b][1]],next)));return}
     const m=MIYAGE[id.slice(2)];mama([kuroName()+"が「"+m.name+"」を とどけて くれたよ。\nありがとう、トロヒ。"],()=>ask([["よろこんで くれた？","うん、とっても。\nいえに かざって あるよ。"],["つぎも おくるね","たのしみに してるね。\nでも むりは しないでね。"]],b=>mama([[ "うん、とっても。\nいえに かざって あるよ。","たのしみに してるね。\nでも むりは しないでね。"][b]],next)));
   };
   const next=()=>{if(!p.contains(box))return;const nw=msgNew();if(nw.length){run(nw[0]);return}
@@ -6215,6 +6224,9 @@ function startKuruma(){
   const run=miniRun={S,press,tick,draw,finish,stop(){alive=false;cancelAnimationFrame(raf);if(miniRun===run)miniRun=null}};
   p.append(info,cv);draw();raf=requestAnimationFrame(loop);
 }
+/* ちぽ（ママの だいがくの ときの ともだち）と あかちゃん・ワンちゃん */
+const CHIPO=sprite(["................","................","................",".....nnnnnn.....","....nnnnnnnn....","....nssssssn....","....nsessesn....","....nssssssn....","....nvvvvvvn....","...svvwwwvvvs...","....vwsswvvv....","....vwwwwvvv....","....vvvvvvvv....","....bbbbbbbb....","....bb....bb....","....nn....nn...."],{...P,v:"#f2b6a0"});
+const CHIPODOG=sprite(["................","................","................","................","................","................","..t..t......tt..",".ttttt.....t..t.",".tktkt......tt..",".twwwt..tttttt..","..tkt.tttttttt..","..twtttttttttt..","...twwttttttt...","...tw.tt..tt.t..","...ww.ww..ww.w..","................"],{...P,t:"#d9a05b"});
 function openCameraQuiz(){
   const f=G.flags,p=menuPanel("とくべつ なぞなぞ");
   p.append(el("p","カメと ラクダと サイが かいものに きました。\nなんと いって、なにを かったでしょう？"));
