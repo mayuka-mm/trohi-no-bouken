@@ -181,7 +181,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・イントロ";
+const VER="12がつ1にち・イントロ2";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -3413,7 +3413,7 @@ function menuPanel(title){
   setTimeout(()=>{const over=p.scrollHeight>p.clientHeight+2;up.hidden=dn.hidden=!over;p.scrollTop=0},0);
   p.append(nav,el("h2",title));return p;
 }
-function closeMenu(){if(miniRun)miniRun.stop();const p=$("panel");p.hidden=true;p.className="";G.mode="play"}
+function closeMenu(){if(miniRun)miniRun.stop();trStop();const p=$("panel");p.hidden=true;p.className="";G.mode="play"}
 function openBag(){
   const f=G.flags,items=f.items||{},found=f.found||{};
   const p=menuPanel("もちもの");
@@ -4100,8 +4100,11 @@ function trBack(p,again,back){
   const b=el("button","もどる");b.type="button";b.className="sub";b.addEventListener("click",back||openTrain);row.append(b);p.append(row);
 }
 const TRAIN=[["なぞなぞ","こたえは ボタンを おすと でるよ",trNazo],["イントロ ドン","さいしょの おとで きょくを あてよう",trIntro],["わたしは だれ？","3つの ヒントで あてよう",trDare],["くるまの いろ あてっこ","なんだいめの くるまは なにいろ？",trKuruma],["まどの そと ビンゴ","みつけたら おして、1れつ そろえよう",trBingo],["おえかき クイズ","かいた えを あてて もらおう",trEkaki],["ジェスチャー","こえを ださずに からだで つたえよう",trGes],["ことば あそび","さかさ ことば、なかま はずれ など 7つ",trKotoba],["なにが きえた？","おぼえて、きえた ものを あてよう",trKieta]];
+/* イントロドンの きょくを とめる（つぎの もんだい・もどる・とじる） */
+let trTag=null,trIntroId=0;
+function trStop(){trIntroId++;if(trTag){try{trTag.pause()}catch(_){}trTag=null}}
 function openTrain(){
-  if(miniRun)miniRun.stop();
+  if(miniRun)miniRun.stop();trStop();
   const p=menuPanel("でんしゃで あそぼう");
   p.append(el("p","かぞくで あそべる ゲームだよ。コインは いらないよ。\nでんしゃの なかでは しずかにね。"));
   TRAIN.forEach(([n,h,fn])=>{const b=el("button",n);b.type="button";b.style.width="100%";b.addEventListener("click",()=>{audio();fn()});const d=el("p",h);d.style.fontSize=".8em";d.style.margin="0 0 .4em";p.append(b,d)});
@@ -4114,13 +4117,13 @@ function trNazo(){
   p.append(qq,b,ans);trBack(p,trNazo);
 }
 function trIntro(){
+  trStop();const my=trIntroId;
   const p=menuPanel("イントロ ドン"),[name,notes]=trPick(TR_SONG);let n=4,done=false,miss=0,busy=0;
   const V=window._trV=window._trV||{v:1},VOL=[.1,.25,.45],VN=["ちいさい","ふつう","おおきい"];
-  let tag=null;
-  const play=()=>{audio();const now=performance.now();if(now<busy||!soundOn)return;
+  const play=()=>{if(my!==trIntroId)return;audio();const now=performance.now();if(now<busy||!soundOn)return;
     const seq=[];let at=.06;notes.slice(0,n).forEach(([m,d])=>{seq.push([at,880*Math.pow(2,(m-69)/12),d*.34]);at+=d*.36});busy=now+at*1000;
     const amp=[.3,.65,1][V.v],fn=t=>{let o=0;for(const [t0,f,du] of seq){const u=t-t0;if(u<0||u>du)continue;const ph=(u*f)%1,tri=4*Math.abs(ph-.5)-1,sq=ph<.5?1:-1,env=Math.min(1,u*200)*Math.exp(-3.2*u/du);o+=(tri*.8+sq*.2)*env}return o*amp};
-    try{if(tag)tag.pause();tag=new Audio(wavURL(fn,at+.15));tag.setAttribute("playsinline","");const pr=tag.play();st.textContent="";
+    try{if(trTag)trTag.pause();const tag=trTag=new Audio(wavURL(fn,at+.15));tag.setAttribute("playsinline","");const pr=tag.play();st.textContent="";
       if(pr&&pr.catch)pr.catch(()=>{st.textContent="おとが ならせなかったよ。もう いちど「♪ きく」を おしてね。"})}
     catch(_){seq.forEach(([t0,f,du])=>tone(f,du,"triangle",VOL[V.v],0,t0))}};
   const st=el("p","");st.style.cssText="font-size:.8em;color:#ffb3a8;min-height:1.2em;margin:0";
