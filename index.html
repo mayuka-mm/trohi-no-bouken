@@ -184,7 +184,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ1にち・きょうと";
+const VER="12がつ2にち・なまえ";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -1205,8 +1205,8 @@ function ch2Goal(){
     return ikGoal();};
   if(ty)return tyGoal();
   const ni=G.screen.startsWith("niigata"),niGoal=()=>{
-    if(!kenDone("niigata"))return G.screen==="niigata3"?"ゆきだまを けんで たたいて ころがそう！ とおくから あてると おおきく なる":G.screen==="niigata2"?(f.clear_niigata2?"きたの ゆきやまへ すすもう":"たんぼの モヤを ぜんぶ はらおう"):ni?"ひがしの たんぼへ！ モヤを はらおう":"ひこうきで にいがたへ いこう（おとさんたちが いるよ）";
-    if(!(f.miyage||{}).sasadango||!f.yahiko)return "にいがたが はれた！ おとさんに はなしかけよう";
+    if(!kenDone("niigata"))return G.screen==="niigata3"?"ゆきだまを けんで たたいて ころがそう！ とおくから あてると おおきく なる":G.screen==="niigata2"?(f.clear_niigata2?"きたの ゆきやまへ すすもう":"たんぼの モヤを ぜんぶ はらおう"):ni?"ひがしの たんぼへ！ モヤを はらおう":"ひこうきで にいがたへ いこう（ととさんたちが いるよ）";
+    if(!(f.miyage||{}).sasadango||!f.yahiko)return "にいがたが はれた！ ととさんに はなしかけよう";
     if(!f.yahikoSeen)return "にしの やひこじんじゃへ いこう。みんなが まって いるよ";
     if(!(f.album||{}).niigata)return G.screen==="niigata4"?"かんばんの ところで、みんなと しゃしんを とろう":"にしの やひこじんじゃで、みんなと しゃしんを とろう";
     if(!f.yukiguniken)return "とけない ゆきを ガンテツに もって いこう（ゆき 1・おにぎり 3・100コイン）";
@@ -1632,32 +1632,32 @@ function talkTo(id){
   if(id==="yukib")say([["ゆきぼうず","にいがたの やまには、ふゆに ゆきが たくさん ふる。\nはるに なると ゆきが とけて、たんぼの みずに なるんじゃよ。"]]);
   if(id==="hosaku"){const h=hosakuHere();if(h)say([["たてふだ",h.info]])}
   if(id==="otosan"){
-    if(!kenDone("niigata"))say([["おとさん","おー、トロヒ！ よく きたね。"],["おとさん","ここは にいがたけん。たんぼが どこまでも つづいて いるだろ。\nでも ひがしの たんぼに、くろい モヤが でて いるんだ。"],["おとさん","きたの ゆきやまも ようすが おかしい。\nトロヒ、たのんだよ！"],["あべさん","トロヒ、いっしょに いくよ！"]],abeJoin);
-    else if(!(f.miyage||{}).sasadango||!f.yahiko)say([["おとさん","やったな、トロヒ！ モヤが はれたよ。"],["おとさん","にいがたは、おこめの とれる りょうが にほんいち。\nはい、これは ささだんご。ささの はっぱで つつんだ おだんごだよ。"],["おみやげ「ささだんご」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["おとさん","よし、みんなで やひこじんじゃに いこう！"]],
+    if(!kenDone("niigata"))say([["ととさん","おー、トロヒ！ よく きたね。"],["ととさん","ここは にいがたけん。たんぼが どこまでも つづいて いるだろ。\nでも ひがしの たんぼに、くろい モヤが でて いるんだ。"],["ととさん","きたの ゆきやまも ようすが おかしい。\nトロヒ、たのんだよ！"],["あーさん","トロヒ、いっしょに いくよ！"]],abeJoin);
+    else if(!(f.miyage||{}).sasadango||!f.yahiko)say([["ととさん","やったな、トロヒ！ モヤが はれたよ。"],["ととさん","にいがたは、おこめの とれる りょうが にほんいち。\nはい、これは ささだんご。ささの はっぱで つつんだ おだんごだよ。"],["おみやげ「ささだんご」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["ととさん","よし、みんなで やひこじんじゃに いこう！"]],
       ()=>{f.miyage=f.miyage||{};f.miyage.sasadango=true;f.yahiko=true;save();SFX.item();if(G.screen==="niigata1"){for(let x=0;x<5;x++)G.map.niigata1[5][x]="p";flyTo("niigata4","w")}updateGoal()});
-    else say([["おとさん","やひこじんじゃは、やひこやまの ふもとに ある ふるい じんじゃ。\nここでは「2れい 4はくしゅ 1れい」で おまいり するんだ。"],["おとさん","にほんで いちばん ながい かわは、しなのがわ。\n367キロメートル あって、にいがたで にほんかいに ながれこむんだ。"],["おとさん","うみの むこうの さどがしまには、トキという とりが いる。\nむかしの きんざんは せかいいさん なんだよ。けんちょうが あるのは にいがたし。"]]);
+    else say([["ととさん","やひこじんじゃは、やひこやまの ふもとに ある ふるい じんじゃ。\nここでは「2れい 4はくしゅ 1れい」で おまいり するんだ。"],["ととさん","にほんで いちばん ながい かわは、しなのがわ。\n367キロメートル あって、にいがたで にほんかいに ながれこむんだ。"],["ととさん","うみの むこうの さどがしまには、トキという とりが いる。\nむかしの きんざんは せかいいさん なんだよ。けんちょうが あるのは にいがたし。"]]);
   }
   if(id==="gelato"){const fl=["ミルク","いちご","チョコ","いちごミルク"][Math.floor(Math.random()*4)];
-    say([["ジェラートやさん","いらっしゃい！ きょうは なにあじに する？"],["おとさんが みんなの ぶんを たのんで くれた！\n"+fl+"あじの ジェラートを たべた。つめたくて おいしい！"]],()=>{G.hp=G.maxHp;SFX.heart();toast("ハートが ぜんぶ もどった！")});}
+    say([["ジェラートやさん","いらっしゃい！ きょうは なにあじに する？"],["ととさんが みんなの ぶんを たのんで くれた！\n"+fl+"あじの ジェラートを たべた。つめたくて おいしい！"]],()=>{G.hp=G.maxHp;SFX.heart();toast("ハートが ぜんぶ もどった！")});}
   if(id==="omikuji"){const o=[["だいきち","すごい！ きっと いい ことが あるよ。"],["ちゅうきち","いい ちょうし。その まま すすもう。"],["しょうきち","ちいさな いい ことが みつかるよ。"],["きち","こつこつ やれば うまく いくよ。"]][Math.floor(Math.random()*4)];
     say([["2れい 4はくしゅ 1れい。\nパン パン パン パン！ みんなで おまいり した。"],["おみくじを ひいた。\n……「"+o[0]+"」！ "+o[1]]]);}
   if(id==="kaede"){
-    if(G.screen==="niigata2")say([["かえで","トロヒ、みて！ いなほが いっぱい。\nいねかり、いっしょに やろう！"],["かえで","きいろく みのった いねだけ かるんだよ。"]],startInekari);
-    else if(!kenDone("niigata"))say([["かえで","トロヒ、きたんだ！\nモヤの せいで、いねかりが できないの。"]]);
-    else if(!f.yahiko)say([["かえで","トロヒ、すごい！ モヤが はれたよ。\nこれで いねかりが できる！"]]);
-    else say([["かえで","いねかり、いっしょに やろう！\nきいろく みのった いねだけ かるんだよ。"]],startInekari);
+    if(G.screen==="niigata2")say([["ふうちゃん","トロヒ、みて！ いなほが いっぱい。\nいねかり、いっしょに やろう！"],["ふうちゃん","きいろく みのった いねだけ かるんだよ。"]],startInekari);
+    else if(!kenDone("niigata"))say([["ふうちゃん","トロヒ、きたんだ！\nモヤの せいで、いねかりが できないの。"]]);
+    else if(!f.yahiko)say([["ふうちゃん","トロヒ、すごい！ モヤが はれたよ。\nこれで いねかりが できる！"]]);
+    else say([["ふうちゃん","いねかり、いっしょに やろう！\nきいろく みのった いねだけ かるんだよ。"]],startInekari);
   }
   if(id==="yuzu"){
-    if(!kenDone("niigata"))say([["ゆづ","トロヒ〜！\nモヤが はれたら、いっしょに あそぼうね！"]]);
-    else if(!f.yahiko)say([["ゆづ","トロヒ〜！ はれたね！\nいっしょに あそぼう！"]]);
-    else if(!f.yuzuOnigiri)say([["ゆづ","トロヒ、すごい！ はい、おにぎり。\nにいがたの おこめで にぎったんだよ。"],["おにぎりを 2こ もらった！"]],()=>{f.yuzuOnigiri=true;f.items=f.items||{};f.items.onigiri=(f.items.onigiri||0)+2;save();SFX.item()});
-    else say([["ゆづ","ジェラート たべたい！\nトロヒは なにあじに する？"]]);
+    if(!kenDone("niigata"))say([["ずーちゃん","トロヒ〜！\nモヤが はれたら、いっしょに あそぼうね！"]]);
+    else if(!f.yahiko)say([["ずーちゃん","トロヒ〜！ はれたね！\nいっしょに あそぼう！"]]);
+    else if(!f.yuzuOnigiri)say([["ずーちゃん","トロヒ、すごい！ はい、おにぎり。\nにいがたの おこめで にぎったんだよ。"],["おにぎりを 2こ もらった！"]],()=>{f.yuzuOnigiri=true;f.items=f.items||{};f.items.onigiri=(f.items.onigiri||0)+2;save();SFX.item()});
+    else say([["ずーちゃん","ジェラート たべたい！\nトロヒは なにあじに する？"]]);
   }
   if(id==="abe"){
-    if(!kenDone("niigata"))say([["あべさん","トロヒ、いらっしゃい！\nモヤで みんな こまって いるんだ。"],["あべさん","モヤはらし、いっしょに いくよ！"]],abeJoin);
-    else if(!f.yahiko)say([["あべさん","やったな、トロヒ！ モヤが はれたよ。\nおとさんに はなして ごらん。"]]);
-    else if(!f.abeOrei)say([["あべさん","たすかったよ、ありがとう！\nこれ、もって いって。"],["30コイン もらった！"]],()=>{f.abeOrei=true;f.coins=(f.coins||0)+30;save();SFX.clink()});
-    else say([["あべさん","おおきな とりい だろう。\nみんなで くると たのしいね。"]]);
+    if(!kenDone("niigata"))say([["あーさん","トロヒ、いらっしゃい！\nモヤで みんな こまって いるんだ。"],["あーさん","モヤはらし、いっしょに いくよ！"]],abeJoin);
+    else if(!f.yahiko)say([["あーさん","やったな、トロヒ！ モヤが はれたよ。\nととさんに はなして ごらん。"]]);
+    else if(!f.abeOrei)say([["あーさん","たすかったよ、ありがとう！\nこれ、もって いって。"],["30コイン もらった！"]],()=>{f.abeOrei=true;f.coins=(f.coins||0)+30;save();SFX.clink()});
+    else say([["あーさん","おおきな とりい だろう。\nみんなで くると たのしいね。"]]);
   }
   if(id==="yucchan"){
     if(!kenDone("niigata"))say([["ゆっちゃん","モヤで なにも うつらないの……\nはれたら みんなで しゃしん とろうね。"]]);
@@ -1709,7 +1709,7 @@ function talkTo(id){
     if(!kenDone("tokyo"))say([["なっちゃん","トロヒ〜！ まってたよ！\nあいたかった〜！"],["なっちゃん","モヤが はれたら、みんなで とうきょう かんこうに いこうね！"]]);
     else say([["なっちゃん",kankoLeft()?"モヤが はれたね！ ありがとう、トロヒ。\nさあ、みんなで とうきょう かんこうに いこう！":"また いっしょに でかける？"]],()=>openKanko());
   }
-  if(id==="shouchan")say(kenDone("tokyo")?[["しょうちゃん","とうきょうには、でんしゃも ちかてつも たくさん はしって いるんだ。\nかんこうは なっちゃんに こえを かけてね。"]]:[["しょうちゃん","やあ、トロヒ。よく きたね。\nモヤの せいで、いっちゃんが タワーを みられなくて ざんねんがって いるんだ。"]]);
+  if(id==="shouchan")say(kenDone("tokyo")?[["しょーちゃん","とうきょうには、でんしゃも ちかてつも たくさん はしって いるんだ。\nかんこうは なっちゃんに こえを かけてね。"]]:[["しょーちゃん","やあ、トロヒ。よく きたね。\nモヤの せいで、いっちゃんが タワーを みられなくて ざんねんがって いるんだ。"]]);
   if(id==="icchan")say([["いっちゃん",kenDone("tokyo")?"タワー！ あかい！ たかーい！":"タワー、ない…… どこ？"],["いっちゃん","でんしゃ！ でんしゃ のる！"]]);
   if(id==="shingen"){say([["いしの ぞうだ。「たけだ しんげん」と かいて ある。"],["たけだ しんげんは、せんごくじだいに「かいの くに」（いまの やまなし）を おさめた ぶしょう。\n「ふうりんかざん」と かいた はたで ゆうめい だよ。"],["かわの こうずいから むらを まもる ために、\n「しんげんづつみ」と いう ていぼうも つくったんだって。"]]);return}
   if(id==="jiiji")say(!f.cleared?[["じぃじ","トロヒ、おかあさんの ことは じぃじと ばぁばが みて いるから、あんしんして いって おいで。"],["じぃじ","でも むりは するなよ。つかれたら やどやで やすむんだぞ。"]]
@@ -1734,7 +1734,7 @@ function talkTo(id){
       ()=>{f.miyage=f.miyage||{};f.miyage.kamaboko=true;save();SFX.item();updateGoal()});
     else say([["ももばぁば","かまくらには、おおきな だいぶつさまが いるんだよ。\nはこねは おんせんで ゆうめい。こんど みんなで いこうね。"]]);
   }
-  if(id==="akanebaa")say(kenDone("kanagawa")?[["あかねの ばあば","よこはまの ちゅうかがいは、にほんで いちばん おおきい ちゅうかがい。\nにくまんが おいしいよ。"]]:[["あかねの ばあば","トロヒ、よく きたね。\nひいばあちゃんは ここで おうえん してるよ。"]]);
+  if(id==="akanebaa")say(kenDone("kanagawa")?[["あかばぁば","よこはまの ちゅうかがいは、にほんで いちばん おおきい ちゅうかがい。\nにくまんが おいしいよ。"]]:[["あかばぁば","トロヒ、よく きたね。\nひいばあちゃんは ここで おうえん してるよ。"]]);
   if(id==="harumama")say(kenDone("kanagawa")?[["あるなちゃんママ","ありがとう、トロヒくん！ みなとが また みえるように なったよ。\nちゅうかがいの かんばんの ところで、しゃしんが とれるって。"]]:[["あるなちゃんママ","トロヒくん、いらっしゃい！\nちゅうかがいの モヤを はらうと、きたの はとばへ いけるよ。"],["あるなちゃんママ","はとばには、モヤに つつまれた おおきな カモメが いるの。\nきを つけてね。"]]);
   if(id==="haruna")say([["あるなちゃん",kenDone("kanagawa")?"トロヒくん、すごーい！\nこんど いっしょに ちゅうかがいで にくまん たべよ！":"トロヒくん、がんばって！\nあるな、ここで まってるね。"]]);
   if(id==="ukki"&&f.buhin&&!f.camera){say([["サルの ウッキー","ウッキー！ やまなしの モヤを はらった きみに、とくべつ なぞなぞ！\nせいかい したら、いい ものを あげるよ。"]],openCameraQuiz);return}
@@ -1996,9 +1996,9 @@ function afterSlide(){
   }
   if(G.screen==="niigata1"&&!G.flags.niigataSeen){
     G.flags.niigataSeen=true;
-    say([["トロヒ","ここが にいがたけん。\nたんぼが ひろい！ うみも みえる！"],["あっ、おとさんたちが いる！\nでも ひがしの ほうは くろい モヤで みえない。"]]);
+    say([["トロヒ","ここが にいがたけん。\nたんぼが ひろい！ うみも みえる！"],["あっ、ととさんたちが いる！\nでも ひがしの ほうは くろい モヤで みえない。"]]);
   }
-  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]].concat(h.k==="niigata"?[["かえでが いねかりを して いる。\nはなしかけて みよう。"]]:[]))}}
+  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]].concat(h.k==="niigata"?[["ふうちゃんが いねかりを して いる。\nはなしかけて みよう。"]]:[]))}}
   if(G.screen==="niigata4"&&!G.flags.yahikoSeen){
     G.flags.yahikoSeen=true;
     say([["みんなで やひこじんじゃに ついた！\nあかい おおきな とりいが たって いる。"],["みんなに はなしかけて みよう。\nかんばんの ところでは、みんなで しゃしんが とれるよ。"]]);
@@ -3921,19 +3921,19 @@ const KANKO={
   tower:{name:"とうきょうタワーに のぼる",photo:"tokyo_top"},
   eki:{name:"とうきょうえき",photo:"tokyo_eki",lines:[
     ["なっちゃん","ここが とうきょうえき！\nあかレンガの えきしゃは 1914ねんに できたの。100ねん いじょう まえよ。"],
-    ["しょうちゃん","ここから しんかんせんが、きたへも にしへも はしって いくんだ。"],
+    ["しょーちゃん","ここから しんかんせんが、きたへも にしへも はしって いくんだ。"],
     ["いっちゃん","でんしゃ！ しんかんせん！ はやーい！"],["いっちゃんは おおよろこび！"],
     ["トロヒ","レンガの えき、かっこいいなあ。\nみんなで しゃしんを とろう！"]]},
   kokkai:{name:"こっかいぎじどう",photo:"tokyo_kokkai",lines:[
     ["なっちゃん","これが こっかいぎじどう。\nくにの きまり（ほうりつ）を、はなしあって きめる ところよ。"],
-    ["しょうちゃん","しょうめんから みて ひだりが しゅうぎいん、みぎが さんぎいん。\n1936ねんに できたんだ。"],
+    ["しょーちゃん","しょうめんから みて ひだりが しゅうぎいん、みぎが さんぎいん。\n1936ねんに できたんだ。"],
     ["いっちゃん","おっきい おうち！"],
     ["トロヒ","くにの だいじな ことを、ここで きめて いるんだね。\nみんなで しゃしんを とろう！"]]}
 };
 function kankoLeft(){const k=G.flags.kanko||{};return Object.keys(KANKO).filter(x=>!k[x]).length}
 function openKanko(msg){
   const f=G.flags,k=f.kanko||{},p=menuPanel("とうきょう かんこう");
-  p.append(el("p",msg||"なっちゃん、しょうちゃん、いっちゃんと いっしょに でかけよう！\nどこへ いく？"));
+  p.append(el("p",msg||"なっちゃん、しょーちゃん、いっちゃんと いっしょに でかけよう！\nどこへ いく？"));
   Object.entries(KANKO).forEach(([id,v])=>{const b=el("button",(k[id]?"✓ ":"")+v.name);b.type="button";b.style.width="100%";
     b.addEventListener("click",()=>id==="tower"?startTower():kankoShow(id,v.lines.slice()));p.append(b)});
   const b=el("button","やめる");b.type="button";b.className="sub";b.addEventListener("click",closeMenu);p.append(b);
@@ -3961,7 +3961,7 @@ function startTower(){
   const cv=document.createElement("canvas");cv.width=352;cv.height=260;cv.style.cssText="width:100%;max-width:352px;border:3px solid #fff8e6;border-radius:6px;image-rendering:pixelated";
   const c=cv.getContext("2d"),say2=el("p",""),pad=el("div");pad.className="row";pad.style.cssText="width:100%;flex-wrap:nowrap;gap:8px";
   const S={dan:0,m:0,goal:0,stage:"kaidan",t:0};
-  const TALK=[[100,"いっちゃん「たかーい！」\n（いっちゃんは しょうちゃんが だっこ して いるよ）"],[300,"なっちゃん「はんぶん きたよ！ あと 300だん！」"],[500,"しょうちゃん「かぜが きもちいいな。もう すこしだ！」"]];
+  const TALK=[[100,"いっちゃん「たかーい！」\n（いっちゃんは しょーちゃんが だっこ して いるよ）"],[300,"なっちゃん「はんぶん きたよ！ あと 300だん！」"],[500,"しょーちゃん「かぜが きもちいいな。もう すこしだ！」"]];
   function draw(){
     c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
     c.fillStyle="#8fd0f5";c.fillRect(0,0,176,130);
@@ -3998,7 +3998,7 @@ function startTower(){
     pad.remove();cv.remove();
     const im=new Image();im.src=photoImg("tokyo_top").toDataURL();im.alt="";im.style.cssText="width:100%;max-width:352px;image-rendering:pixelated;border:6px solid #fff8e6;border-radius:4px";
     info.textContent="トップデッキに ついた！ たかさ 250メートル。";
-    say2.textContent="しょうちゃん「むこうの ぎんいろの タワーが とうきょうスカイツリー。\n634メートルで、にほんで いちばん たかい タワーだよ」\n\nなっちゃん「とうきょうタワーは 333メートル。\nじゃあ クイズ！ スカイツリーは とうきょうタワーより なんメートル たかい？」";
+    say2.textContent="しょーちゃん「むこうの ぎんいろの タワーが とうきょうスカイツリー。\n634メートルで、にほんで いちばん たかい タワーだよ」\n\nなっちゃん「とうきょうタワーは 333メートル。\nじゃあ クイズ！ スカイツリーは とうきょうタワーより なんメートル たかい？」";
     const row=el("div");row.className="row";row.style.cssText="width:100%;flex-wrap:nowrap;gap:8px";
     ["301","201","311"].sort(()=>Math.random()-.5).forEach(a=>{const b=el("button",a+"メートル");b.type="button";b.style.flex="1";
       b.addEventListener("click",()=>{row.remove();const ok=a==="301";ok?SFX.item():SFX.hurt();
@@ -5559,7 +5559,7 @@ function yukiDown(){
     ["ゆきぼうず","ゆきだまは、ころがすと ゆきが くっついて おおきく なる。\nやまの ゆきは はるに とけて、たんぼの みずに なるんじゃよ。"],
     [chihoLine()],
     ["とけない ゆきを てに いれた！\nむらの ガンテツに もって いくと、にいがたの けんを つくって くれるよ。"],
-    ["にいがたの モヤが はれた！\nおとさんの ところへ もどって みよう。"]],
+    ["にいがたの モヤが はれた！\nととさんの ところへ もどって みよう。"]],
     ()=>{SFX.item();updateGoal()});
 }
 /* いねかり：きいろく みのった いねだけ おす */
@@ -5645,7 +5645,7 @@ const MSG_KEN={
  tochigi:[[["けごんの たきが すごかった","みずの おとが おおきかったでしょう。\nママも みて みたいな。"],["いちごが あまかった","とちぎの いちごは ずっと にほんいち だもんね。\nいいなあ。"],["ボスが つよかった","それでも かったんだね。\nがんばったね。"]],"たきの ちかくは すずしかった？",[["すずしかった","みずしぶきが とんで くるもんね。"],["ちょっと さむかった","かぜを ひかないように、あったかく してね。"]]],
  gunma:[[["ゆばたけを みた","おゆが たくさん ながれて いたでしょう。\nゆげが すごそう。"],["おんせんの においが した","たまごみたいな におい だよね。\nおんせんの しるし だよ。"],["こんにゃくを もらった","ぐんまの こんにゃく！\nぷるぷる だった？"]],"おんせんに はいりたく なった？",[["はいりたい","こんど みんなで いこうね。"],["あついのは にがて","ぬるめの おゆも あるから だいじょうぶ。"]]],
  nagano:[[["まつもとじょうを みた","くろくて かっこいい おしろ だよね。"],["アルプスが たかかった","ゆきが のこって いたかな。\nきれいだったでしょう。"],["そばを もらった","しんしゅうの そば！\nいい かおりが しそう。"]],"ながのは すずしかった？",[["すずしくて きもちいい","たかい ところに あるからね。\nくうきも おいしそう。"],["やまが おおくて びっくり","やまなしも やまが おおいけど、ながのも すごいよね。"]]],
- niigata:[[["やひこじんじゃに いったよ","みんなで おまいり したんだね。\nおみくじは ひいた？"],["ジェラートを たべた","いいなあ！\nなにあじに したの？ こんど おしえてね。"],["たんぼが ひろかった","にいがたは おこめが にほんいち だもんね。"]],"おとさんたちは げんきだった？",[["みんな げんきだった","よかった。\nママも あいたく なっちゃった。"],["いっしょに しゃしんを とった","みたい！\nかえったら みせてね。"]]]
+ niigata:[[["やひこじんじゃに いったよ","みんなで おまいり したんだね。\nおみくじは ひいた？"],["ジェラートを たべた","いいなあ！\nなにあじに したの？ こんど おしえてね。"],["たんぼが ひろかった","にいがたは おこめが にほんいち だもんね。"]],"ととさんたちは げんきだった？",[["みんな げんきだった","よかった。\nママも あいたく なっちゃった。"],["いっしょに しゃしんを とった","みたい！\nかえったら みせてね。"]]]
 };
 /* トロヒから はじめる かいわ：[おくる ことば, ママの へんじ（さいごは といかけ）, つぎの へんじ 2つ] */
 function msgStarters(){
@@ -5702,12 +5702,12 @@ function openMsg(){
   const b=el("button","もどる");b.type="button";b.className="sub";b.addEventListener("click",openBag);p.append(b);
   setTimeout(()=>{box.scrollTop=box.scrollHeight;next()},50);
 }
-/* ---------- あべさん：にいがたの モヤはらしに いっしょに ついて くる ---------- */
+/* ---------- あーさん：にいがたの モヤはらしに いっしょに ついて くる ---------- */
 function abeWith(){const f=G.flags;return !!f.abeTomo&&!f.yahiko&&/^niigata[123]$/.test(G.screen)}
 function abePos(){const t=G.trail,idx=t.length-38;return idx>=0?t[idx]:(t[0]?[t[0][0]-8,t[0][1]+4]:[pl.x-18,pl.y+4])}
 function abeJoin(){
   const f=G.flags;if(f.abeTomo||f.yahiko)return;
-  f.abeTomo=true;save();G.npcs=G.npcs.filter(n=>n.id!=="abe");G.trail=[];G.ab=null;SFX.item();toast("あべさんが いっしょに きて くれる！");
+  f.abeTomo=true;save();G.npcs=G.npcs.filter(n=>n.id!=="abe");G.trail=[];G.ab=null;SFX.item();toast("あーさんが いっしょに きて くれる！");
 }
 function updAbe(dt){
   const M=G.ab||(G.ab={cd:1.5,atk:0,ax:0,ay:0,said:false});if(M.atk>0)M.atk-=dt;
@@ -5721,7 +5721,7 @@ function updAbe(dt){
     else M.cd=.3;
   }
   const B=G.boss;
-  if(B&&B.kind==="yukib"&&!B.calm&&B.ball&&!M.said){M.said=true;toast("あべさん「トロヒ、ゆきだまを たたけ！」")}
+  if(B&&B.kind==="yukib"&&!B.calm&&B.ball&&!M.said){M.said=true;toast("あーさん「トロヒ、ゆきだまを たたけ！」")}
 }
 /* ---------- ほうさく：けんの ボスを たおすと、まえの はたけが みのる ---------- */
 const HOSAKU={
