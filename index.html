@@ -184,7 +184,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ2にち・なまえ3";
+const VER="12がつ2にち・シャチの しゃしん";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -730,7 +730,7 @@ function photoImg(k){
   if(k==="tochigi")drawTochigi(g,true);
   if(k==="ibaraki")drawIbaraki(g,true);
   if(k==="saitama")drawSaitama(g,true);
-  if(k==="chiba")drawChiba(g,true);if(k==="chiba_shachi")drawShachi(g);
+  if(k==="chiba")drawChiba(g,true);if(k==="chiba_shachi")drawShachiPhoto(g);
   if(k==="tokyo")drawTokyo(g,true);
   if(k==="tokyo_top")drawTop(g);if(k==="tokyo_eki")drawEki(g);if(k==="tokyo_kokkai")drawKokkai(g);
   if(k==="kanagawa")drawMon(g);
@@ -4533,7 +4533,7 @@ const SUI={
       ["コイ",1],["フナ",1],["メダカ",1],["ナマズ",1],["ドジョウ",1],["イワナ",1,"やまの つめたい かわに すむよ"],["ヤマメ",1,"やまの きれいな かわに すむよ"],["キンギョ",1,"フナから うまれた さかな"],["ニジマス",1],["オイカワ",1],
       ["サケ",2,"かわで うまれて うみで そだち、たまごを うみに かわへ もどるよ"],["ウナギ",2,"うみで うまれて、かわで おおきく なるよ"],["アユ",2,"かわで うまれて、こどもの あいだは うみで すごし、かわへ もどるよ"]]}
 };
-function drawShachi(g){
+function drawShachiPhoto(g){
   g.fillStyle="#8fd0f5";g.fillRect(0,0,176,84);
   g.fillStyle="#ffffff";[[12,8,24,3],[130,12,22,3]].forEach(([x,y,a,b])=>g.fillRect(x,y,a,b));
   /* うみと プール */
