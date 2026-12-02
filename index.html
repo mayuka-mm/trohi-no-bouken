@@ -184,7 +184,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ2にち・なまえ";
+const VER="12がつ2にち・なまえ2";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -1642,10 +1642,10 @@ function talkTo(id){
   if(id==="omikuji"){const o=[["だいきち","すごい！ きっと いい ことが あるよ。"],["ちゅうきち","いい ちょうし。その まま すすもう。"],["しょうきち","ちいさな いい ことが みつかるよ。"],["きち","こつこつ やれば うまく いくよ。"]][Math.floor(Math.random()*4)];
     say([["2れい 4はくしゅ 1れい。\nパン パン パン パン！ みんなで おまいり した。"],["おみくじを ひいた。\n……「"+o[0]+"」！ "+o[1]]]);}
   if(id==="kaede"){
-    if(G.screen==="niigata2")say([["ふうちゃん","トロヒ、みて！ いなほが いっぱい。\nいねかり、いっしょに やろう！"],["ふうちゃん","きいろく みのった いねだけ かるんだよ。"]],startInekari);
-    else if(!kenDone("niigata"))say([["ふうちゃん","トロヒ、きたんだ！\nモヤの せいで、いねかりが できないの。"]]);
-    else if(!f.yahiko)say([["ふうちゃん","トロヒ、すごい！ モヤが はれたよ。\nこれで いねかりが できる！"]]);
-    else say([["ふうちゃん","いねかり、いっしょに やろう！\nきいろく みのった いねだけ かるんだよ。"]],startInekari);
+    if(G.screen==="niigata2")say([["もみぢちゃん","トロヒ、みて！ いなほが いっぱい。\nいねかり、いっしょに やろう！"],["もみぢちゃん","きいろく みのった いねだけ かるんだよ。"]],startInekari);
+    else if(!kenDone("niigata"))say([["もみぢちゃん","トロヒ、きたんだ！\nモヤの せいで、いねかりが できないの。"]]);
+    else if(!f.yahiko)say([["もみぢちゃん","トロヒ、すごい！ モヤが はれたよ。\nこれで いねかりが できる！"]]);
+    else say([["もみぢちゃん","いねかり、いっしょに やろう！\nきいろく みのった いねだけ かるんだよ。"]],startInekari);
   }
   if(id==="yuzu"){
     if(!kenDone("niigata"))say([["ずーちゃん","トロヒ〜！\nモヤが はれたら、いっしょに あそぼうね！"]]);
@@ -1998,7 +1998,7 @@ function afterSlide(){
     G.flags.niigataSeen=true;
     say([["トロヒ","ここが にいがたけん。\nたんぼが ひろい！ うみも みえる！"],["あっ、ととさんたちが いる！\nでも ひがしの ほうは くろい モヤで みえない。"]]);
   }
-  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]].concat(h.k==="niigata"?[["ふうちゃんが いねかりを して いる。\nはなしかけて みよう。"]]:[]))}}
+  {const h=hosakuHere();if(h&&!(G.flags.hosaku||{})[h.k]){(G.flags.hosaku=G.flags.hosaku||{})[h.k]=true;save();SFX.item();say([[h.line],["たてふだを よんで みよう。\nいつ とれるのか かいて あるよ。"]].concat(h.k==="niigata"?[["もみぢちゃんが いねかりを して いる。\nはなしかけて みよう。"]]:[]))}}
   if(G.screen==="niigata4"&&!G.flags.yahikoSeen){
     G.flags.yahikoSeen=true;
     say([["みんなで やひこじんじゃに ついた！\nあかい おおきな とりいが たって いる。"],["みんなに はなしかけて みよう。\nかんばんの ところでは、みんなで しゃしんが とれるよ。"]]);
