@@ -19,6 +19,9 @@ body{background:var(--body);color:var(--ink);font-family:var(--font)}
 #app{height:100%;display:grid;grid-template:"game game" auto "goal goal" auto "pad btn" 1fr / 1fr 1fr;max-width:560px;margin:0 auto}
 #screen{grid-area:game;position:relative;width:min(100vw,560px,calc(58vh*1.1));aspect-ratio:11/10;margin:0 auto;background:var(--screen);overflow:hidden}
 canvas#c{display:block;width:100%;height:100%;image-rendering:pixelated}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .15em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
+.aiko-q{font-size:1.25em;margin:.3em 0;line-height:1.6}.aiko-big{font-size:2.6em;font-weight:bold;margin:.05em 0;letter-spacing:.05em}
+.aiko-ch{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.aiko-ch button{font-size:1.55em;min-height:2.5em;margin:0}
 .kenbadge{display:inline-block;margin-right:.5em;padding:0 .45em;border-radius:4px;background:var(--sun);color:var(--body-dark);font-size:13px;font-weight:bold;white-space:nowrap}
 #goal{grid-area:goal;padding:7px max(16px,env(safe-area-inset-left,0px));font-size:15px;line-height:1.35;background:var(--body-dark);color:var(--sun);text-align:center;min-height:2.2em}
 #padWrap,#btnWrap{display:flex;align-items:center;justify-content:center;min-height:0;padding:8px}
@@ -192,7 +195,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ3にち・あんぷぅと しぃくん";
+const VER="12がつ3にち・あいことば";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -7448,6 +7451,97 @@ function showPanel(kind){
     panelBtn(p,"このまま あそぶ",()=>{G.mode="play";updateGoal()});
   }
 }
+/* ---------- あいことば：ひらく たびに けいさんと かんじに こたえる（ぶんすう・しょうすう・ぶんしょうだい・3ねんせいの かんじ） ---------- */
+const AIKO_KANJI=[["駅","えき"],["県","けん"],["島","しま"],["橋","はし"],["湖","みずうみ"],["港","みなと"],["坂","さか"],["畑","はたけ"],["豆","まめ"],["羊","ひつじ"],["皿","さら"],["笛","ふえ"],["箱","はこ"],["鼻","はな"],["氷","こおり"],["薬","くすり"],["緑","みどり"],["庭","にわ"],["柱","はしら"],["筆","ふで"],["旅","たび"],["昔","むかし"],["波","なみ"],["指","ゆび"],["太陽","たいよう"],["宿題","しゅくだい"],["漢字","かんじ"],["写真","しゃしん"],["鉄道","てつどう"],["野球","やきゅう"],["水泳","すいえい"],["運動","うんどう"],["勉強","べんきょう"],["図書館","としょかん"],["暑い","あつい"],["寒い","さむい"],["深い","ふかい"],["短い","みじかい"],["軽い","かるい"],["重い","おもい"],["速い","はやい"],["遊ぶ","あそぶ"],["泳ぐ","およぐ"],["飲む","のむ"],["乗る","のる"],["落ちる","おちる"],["起きる","おきる"],["始まる","はじまる"],["拾う","ひろう"],["投げる","なげる"],["持つ","もつ"],["待つ","まつ"],["登る","のぼる"],["植える","うえる"],["集まる","あつまる"],["守る","まもる"]];
+const aR=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),aPick=a=>a[Math.floor(Math.random()*a.length)];
+function aikoFrac(n,d,u){return n===d?{k:"1",t:"1",u}:{k:n+"/"+d,n,d,u}}
+function aikoDec(v,u){const t=v%10===0?String(v/10):Math.floor(v/10)+"."+(v%10);return {k:"d"+t,t,u}}
+function aikoTxt(t){return {k:"t"+t,t}}
+function aikoShow(o){
+  if(typeof o==="string")return document.createTextNode(o);
+  const sp=el("span");
+  if(o.n!=null){const f=el("span");f.className="fr";f.append(el("span",String(o.n)),el("span",String(o.d)));sp.append(f)}else sp.append(o.t);
+  if(o.u)sp.append(" "+o.u);return sp;
+}
+function aikoSay(o){return o.n!=null?o.d+"ぶんの "+o.n+(o.u?" "+o.u:""):o.t+(o.u?" "+o.u:"")}
+function aikoPizza(n,d){
+  const c=document.createElement("canvas");c.width=160;c.height=160;c.style.cssText="width:130px;height:130px";const g=c.getContext("2d");
+  g.fillStyle="#d9a54a";g.beginPath();g.arc(80,80,76,0,6.283);g.fill();
+  for(let i=0;i<d;i++){const a0=-Math.PI/2+i/d*6.283,a1=a0+6.283/d;g.fillStyle=i<n?"#e6483d":"#fff0cf";g.beginPath();g.moveTo(80,80);g.arc(80,80,68,a0,a1);g.closePath();g.fill()}
+  g.strokeStyle="#6d4426";g.lineWidth=3;for(let i=0;i<d;i++){const a=-Math.PI/2+i/d*6.283;g.beginPath();g.moveTo(80,80);g.lineTo(80+Math.cos(a)*68,80+Math.sin(a)*68);g.stroke()}
+  return c;
+}
+/* こたえの ほかに まちがいの えらびを 3つ そろえる */
+function aikoFill(ans,cands,more){const seen=new Set([ans.k]),out=[];for(const c of cands.concat(more||[]))if(c&&!seen.has(c.k)&&(c.n==null||(c.n>0&&c.n<c.d))){seen.add(c.k);out.push(c);if(out.length>=3)break}return out}
+const AIKO_MATH=[
+  ()=>{const d=aPick([3,4,5,6,8]),n=aR(1,d-1),ans=aikoFrac(n,d);
+    return {cat:"ぶんすう",q:["いろが ついて いる ところは、\nピザ ぜんたいの なんぶんの いくつ？"],pic:[n,d],ans,wrong:aikoFill(ans,[aikoFrac(d-n,d),aikoFrac(n,d+1),aikoFrac(n+1,d),aikoFrac(n-1,d),aikoFrac(1,d)]),
+      why:"ぜんたいを "+d+"つに わけた うちの "+n+"つ。\nだから "+d+"ぶんの "+n+"。"}},
+  ()=>{const d=aR(4,10),a=aR(1,d-2),b=aR(1,d-a),ans=aikoFrac(a+b,d);
+    return {cat:"ぶんすう",q:[aikoFrac(a,d)," ＋ ",aikoFrac(b,d)," ＝ ？"],pic:[a+b,d],ans,wrong:aikoFill(ans,[aikoFrac(a+b,d+d),aikoFrac(a+b-1,d),aikoFrac(a+b+1,d),aikoFrac(a*b,d)]),
+      why:"したの かず（ぶんぼ）は "+d+"の まま。\nうえの かず（ぶんし）だけ たすよ。 "+a+" ＋ "+b+" ＝ "+(a+b)+(a+b===d?"\n"+d+"ぶんの "+d+" は 1 だよ。":"")}},
+  ()=>{const d=aR(4,10),a=aR(3,d),b=aR(1,a-1),ans=aikoFrac(a-b,d);
+    return {cat:"ぶんすう",q:[aikoFrac(a,d)," － ",aikoFrac(b,d)," ＝ ？"],pic:[a-b,d],ans,wrong:aikoFill(ans,[aikoFrac(a-b+1,d),aikoFrac(a-b-1,d),aikoFrac(a+b,d),aikoFrac(a-b,d+1)]),
+      why:"したの かず（ぶんぼ）は "+d+"の まま。\nうえの かず（ぶんし）だけ ひくよ。 "+a+" － "+b+" ＝ "+(a-b)}},
+  ()=>{const d=aR(4,9),a=aR(1,d-1);let b=aR(1,d-1);while(b===a)b=aR(1,d-1);const big=aikoFrac(Math.max(a,b),d),sm=aikoFrac(Math.min(a,b),d);
+    return {cat:"ぶんすう",q:["どちらが おおきい？\n",aikoFrac(a,d),"　と　",aikoFrac(b,d)],ans:big,wrong:[sm,aikoTxt("おなじ")],
+      why:"したの かずが おなじ ときは、\nうえの かずが おおきい ほうが おおきいよ。"}},
+  ()=>{const n=aPick([aR(2,9),aR(11,19)]),ans=aikoDec(n);
+    return {cat:"しょうすう",q:["0.1を "+n+"こ あつめた かずは？"],ans,wrong:aikoFill(ans,[aikoTxt(String(n)),aikoDec(n+1),aikoDec(n-1),aikoTxt("0.0"+(n%10||1))]),
+      why:"0.1が 10こで 1。\n0.1が "+n+"こで "+ans.t+" だよ。"}},
+  ()=>{const a=aR(2,9),b=aR(2,9),ans=aikoDec(a+b);
+    return {cat:"しょうすう",q:["0."+a+" ＋ 0."+b+" ＝ ？"],ans,wrong:aikoFill(ans,[a+b>=10?aikoTxt("0."+(a+b)):null,aikoDec(a+b+1),aikoDec(a+b-1),aikoDec(a+b+10)]),
+      why:"0.1が "+a+"こと "+b+"こで、"+(a+b)+"こ。\nだから "+ans.t+(a+b>=10?"（0.1が 10こで 1 だよ）":"")}},
+  ()=>{const a=aR(11,19),b=aR(2,9),ans=aikoDec(a-b);
+    return {cat:"しょうすう",q:[aikoDec(a).t+" － 0."+b+" ＝ ？"],ans,wrong:aikoFill(ans,[aikoDec(a-b+1),aikoDec(a-b-1),aikoDec(a-b+10),aikoDec(Math.abs(a%10-b))]),
+      why:"0.1が "+a+"こから "+b+"こ ひくと "+(a-b)+"こ。\nだから "+ans.t}},
+  ()=>{const t=aR(6,15),d=aR(2,t-1),ans=aikoDec(t-d,"L");
+    return {cat:"ぶんしょうだい",q:["ジュースが "+aikoDec(t).t+"L あります。\n"+aikoDec(d).t+"L のみました。\nのこりは なんL？"],ans,wrong:aikoFill(ans,[aikoDec(t+d,"L"),aikoDec(t-d+1,"L"),aikoDec(t-d-1,"L")]),
+      why:"のこりは ひきざん。\n"+aikoDec(t).t+" － "+aikoDec(d).t+" ＝ "+ans.t}},
+  ()=>{const a=aR(3,18),b=aR(2,9),ans=aikoDec(a+b,"m");
+    return {cat:"ぶんしょうだい",q:["あかい リボンが "+aikoDec(a).t+"m、\nあおい リボンが "+aikoDec(b).t+"m あります。\nつなぐと なんm？"],ans,wrong:aikoFill(ans,[aikoDec(Math.abs(a-b),"m"),aikoDec(a+b+1,"m"),aikoDec(a+b-1,"m")]),
+      why:"つなぐと ながく なるから たしざん。\n"+aikoDec(a).t+" ＋ "+aikoDec(b).t+" ＝ "+ans.t}},
+  ()=>{const d=aPick([6,8]),a=aR(1,3),b=aR(1,d-a-1),ans=aikoFrac(a+b,d);
+    return {cat:"ぶんしょうだい",q:["ピザを "+d+"つに おなじ おおきさに きりました。\nママが "+a+"きれ、トロヒが "+b+"きれ たべました。\nたべたのは ピザ ぜんたいの なんぶんの いくつ？"],pic:[a+b,d],ans,wrong:aikoFill(ans,[aikoFrac(d-a-b,d),aikoFrac(a+b,d+d),aikoFrac(a+b+1,d),aikoFrac(a,d)]),
+      why:"たべたのは "+a+" ＋ "+b+" ＝ "+(a+b)+"きれ。\n"+d+"きれの うちの "+(a+b)+"きれ だから "+d+"ぶんの "+(a+b)+"。"}},
+  ()=>{const d=aPick([3,4,5,6,8,10]),n=aR(1,d-1),ans=aikoFrac(n,d,"m");
+    return {cat:"ぶんしょうだい",q:["1mの テープを "+d+(d<10?"つ":"こ")+"に おなじ ながさに わけました。\nその "+n+"つぶんの ながさは なんm？"],ans,wrong:aikoFill(ans,[aikoFrac(d-n,d,"m"),aikoFrac(n,d+1,"m"),aikoDec(n,"m"),aikoFrac(n+1,d,"m")]),
+      why:"1mを "+d+(d<10?"つ":"こ")+"に わけた 1つぶんが "+d+"ぶんの 1m。\nその "+n+"つぶんで "+d+"ぶんの "+n+"m。"}},
+  ()=>{const a=aR(3,9),b=aR(2,9),ans=aikoDec(a+b,"km");
+    return {cat:"ぶんしょうだい",q:["いえから こうえんまで 0."+a+"km、\nこうえんから がっこうまで 0."+b+"km。\nあわせて なんkm？"],ans,wrong:aikoFill(ans,[a+b>=10?aikoTxt("0."+(a+b)+" km"):null,aikoDec(Math.abs(a-b),"km"),aikoDec(a+b+1,"km"),aikoDec(a+b-1,"km")]),
+      why:"あわせて だから たしざん。\n0."+a+" ＋ 0."+b+" ＝ "+ans.t}}
+];
+function aikoKanji(){
+  const it=aPick(AIKO_KANJI),others=AIKO_KANJI.filter(x=>x!==it).sort(()=>Math.random()-.5).slice(0,3);
+  if(Math.random()<.5)return {cat:"かんじ よみ",q:["この かんじの よみかたは？"],big:it[0],ans:aikoTxt(it[1]),wrong:others.map(x=>aikoTxt(x[1])),why:"「"+it[0]+"」は「"+it[1]+"」と よむよ。"};
+  return {cat:"かんじ かき",q:["「"+it[1]+"」を かんじで かくと？"],ans:aikoTxt(it[0]),wrong:others.map(x=>aikoTxt(x[0])),why:"「"+it[1]+"」は「"+it[0]+"」と かくよ。"};
+}
+function aikoLog(cat,ok){try{const k="trohi-aikotoba",o=JSON.parse(localStorage.getItem(k)||"{}");o[cat]=o[cat]||[0,0];o[cat][ok?0:1]++;localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
+function openAikotoba(step){
+  step=step||0;
+  const Q=step===0?aPick(AIKO_MATH)():aikoKanji();
+  const p=titlePanel("あいことば");
+  p.append(el("p",step===0?"けいさんと かんじに こたえると、ぼうけんが はじまるよ！\n1もんめ（"+Q.cat+"）":"2もんめ（"+Q.cat+"）"));
+  const q=el("div");q.className="aiko-q";Q.q.forEach(x=>q.append(aikoShow(x)));q.style.whiteSpace="pre-line";p.append(q);
+  if(Q.big){const b=el("div",Q.big);b.className="aiko-big";p.append(b)}
+  if(Q.pic&&Q.cat==="ぶんすう"&&!Q.q.some(x=>typeof x!=="string"))p.append(aikoPizza(Q.pic[0],Q.pic[1]));
+  const ch=el("div");ch.className="aiko-ch";const all=[Q.ans].concat(Q.wrong.slice(0,3)).sort(()=>Math.random()-.5);
+  const msg=el("p","");msg.style.whiteSpace="pre-line";
+  let done=false;
+  all.forEach(o=>{const b=el("button");b.type="button";b.dataset.k=o.k;b.append(aikoShow(o));
+    b.addEventListener("click",()=>{if(done)return;done=true;try{audio()}catch(e){}
+      const ok=o.k===Q.ans.k;aikoLog(Q.cat,ok);
+      [...ch.children].forEach(x=>x.disabled=true);
+      if(ok){b.style.background="#67c94a";try{SFX.item()}catch(e){}msg.textContent="せいかい！";
+        setTimeout(()=>{if(step===0)openAikotoba(1);else{showPanel("title")}},700)}
+      else{b.style.background="#e6483d";[...ch.children].forEach(x=>{if(x.dataset.k===Q.ans.k){x.style.background="#67c94a";x.style.opacity="1"}});try{SFX.hurt()}catch(e){}
+        msg.textContent="ざんねん！ こたえは「"+aikoSay(Q.ans)+"」\n"+Q.why;
+        if(Q.pic)msg.after(aikoPizza(Q.pic[0],Q.pic[1]));
+        const nx=el("button","つぎの もんだい");nx.type="button";nx.addEventListener("click",()=>openAikotoba(step));p.append(nx);
+        setTimeout(()=>{p.scrollTop=p.scrollHeight},50)}
+    });ch.append(b)});
+  p.append(ch,msg);
+}
 /* だれが あそぶ？（4にんぶんの セーブ） */
 function titlePanel(title,top){
   const p=$("panel");p.textContent="";p.className="menu"+(top?" top":"");p.hidden=false;G.mode="title";
@@ -7553,7 +7647,7 @@ function fit(){
   document.documentElement.style.setProperty("--fs",Math.max(13,Math.round(s.width/176*8.6))+"px");
 }
 addEventListener("resize",fit);fit();
-buildMaps();setupScreen("mura");clearGoalOnTitle();showPanel("title");moveCheck();
+buildMaps();setupScreen("mura");clearGoalOnTitle();openAikotoba();moveCheck();
 function clearGoalOnTitle(){$("goal").textContent="りゅうの なみだを さがす ぼうけんへ"}
 let last=performance.now();
 function frame(now){
