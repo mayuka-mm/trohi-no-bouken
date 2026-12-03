@@ -196,7 +196,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ3にち・たからづか";
+const VER="12がつ3にち・ばぁばの かげき";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -1603,7 +1603,7 @@ function talkTo(id){
   if(id==="sagi")say([["ひめじの おおシラサギ","わたしは しろの やねに すむ シラサギ。\nモヤに つつまれて、ちょうちんの あかりで いたずらを して しまった。"],["ひめじの おおシラサギ","しろい おしろが、はねを ひろげた わたしたちに にて いるから、\nひめじじょうは「しらさぎじょう」と よばれて いるのよ。"]]);
   if(id==="tbaaba"){
     const first=!f.takaraTalk;f.takaraTalk=true;
-    say((first?[["ばぁば","トロヒ！ びっくりした？\nばぁばも たからづかに きちゃった。"],["ばぁば","ここは ばぁばの だいすきな まち。\nかげき（うたと おどりの おしばい）の まち なのよ。"]]:[["ばぁば","トロヒ、また きて くれたのね。"]]).concat([
+    say((first?[["ばぁば","トロヒ！ びっくりした？\nばぁばも かげきを みに きちゃった。"],["ばぁば","ばぁばはね、たからづかの かげき（うたと おどりの おしばい）が だいすき なの。\nあの おおきな げきじょうで やって いるのよ。"]]:[["ばぁば","トロヒ、また きて くれたのね。"]]).concat([
       ["ばぁば","ここの かげきは、おんなの ひとだけで えんじるの。\nかっこいい おとこの やくも、おんなの ひとが やるのよ。"],
       ["ばぁば","はじまったのは 1914ねん。\nもう 100ねん いじょうも つづいて いるの。"],
       ["ばぁば","この みちは「はなのみち」。ながさは やく 400メートル。\nはるには さくらが さいて、さくらの トンネルに なるのよ。"],
@@ -7439,7 +7439,7 @@ function startLine(){
   function finish(){
     if(S.over)return;S.over=true;run.stop();draw();btn.remove();
     const rec=S.score>(f.lineRec||0);if(rec)f.lineRec=S.score;save();SFX.item();
-    info.style.fontSize="";info.textContent=`${S.score}てん！（ぴったり ${S.pf}かい）`+(rec?"　さいこう きろく！":"　さいこう "+(f.lineRec||0)+"てん")+(S.score>=40?"\nばぁば「すてき！ ぶたいに たてるわね！」":"\nばぁば「じょうず じょうず！」");
+    info.style.fontSize="";info.textContent=`${S.score}てん！（ぴったり ${S.pf}かい）`+(rec?"　さいこう きろく！":"　さいこう "+(f.lineRec||0)+"てん")+(S.score>=40?"\nばぁば「すてき！ かげきの ぶたいに たてるわね！」":"\nばぁば「じょうず じょうず！」");
     const row=el("div");row.className="row";
     const a=el("button","もういちど");a.type="button";a.addEventListener("click",startLine);
     const b=el("button","やめる");b.type="button";b.className="sub";b.addEventListener("click",closeMenu);row.append(a,b);p.append(row);
