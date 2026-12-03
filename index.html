@@ -188,7 +188,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ3にち・いせじんぐう";
+const VER="12がつ3にち・あまのいわと";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -955,7 +955,7 @@ function setupScreen(name){
   if(/^mie/.test(name))G.enemies.forEach(e=>{e.hp*=18;e.dmg=2});
   if(name==="mie1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"mise",x:2*TILE,y:4*TILE,img:MISE},{id:"mnami",x:8*TILE,y:4*TILE,img:MNAMI});
   if(name==="mie1")G.map.mie1[5][0]=kenDone("mie")?"p":"T";
-  if(name==="mie4")G.npcs.push({id:"suzu",x:2*TILE,y:4*TILE,img:SUZU});
+  if(name==="mie4")G.npcs.push({id:"suzu",x:2*TILE,y:4*TILE,img:SUZU},{id:"tosho",x:8*TILE-2,y:3*TILE-6,img:TOSHO,big:1},{id:"fumi",x:6*TILE+6,y:4*TILE,img:FUMI});
   if(name==="mie2")G.map.mie2[0][5]=G.flags.clear_mie2||kenDone("mie")?"p":"T";
   if(name==="mie3"){
     if(!kenDone("mie")){G.map.mie3[8][5]="T";G.boss={kind:"ebi",x:72,y:34,hp:9,fa:1.57,state:"turn",t:3,vx:0,vy:0,inv:0,hitBy:-1,flash:0,calm:false};}
@@ -1196,6 +1196,7 @@ function ch2Goal(){
     if(!f.ebiken)return "イセエビの ひげを ガンテツに もって いこう（ひげ 1・なばな 3・100コイン）";
     if(f.camera&&!(f.album||{}).mie)return "みえの しゃしんスポットで しゃしんを とろう";
     if(!f.iseSeen)return "にしの みちから いせじんぐうへ いって みよう";
+    if(!(f.yonda||{}).iwato)return "いせの としょかんで「あまのいわと」を よんで みよう";
     return sgGoal();};
   if(me)return meGoal();
   const ac=G.screen.startsWith("aichi"),acGoal=()=>{
@@ -1597,6 +1598,7 @@ function talkTo(id){
     else say([["ふなのりの オウミ","びわこは、うみみたいに ひろい みずうみ なんだ。"],["ふなのりの オウミ","ふねを こいで みるかい？\nひだり・みぎ・ひだり・みぎ と、こうごに おして こぐんだよ。"]],startFune);
   }
   if(id==="ebi")say([["おおイセエビ","わしは イセエビ。かたい からと、ながい ひげが じまんじゃ。"],["おおイセエビ","みえでは、5がつから 9がつまで イセエビを とらない きまりが ある。\nたまごを うむ じきに、まもって くれて おるんじゃよ。"]]);
+  if(id==="tosho"||id==="fumi"){say([["ししょの フミ",(f.yonda||{}).iwato?"いせの としょかんへ ようこそ。\nまた よんで いく？":"ここは いせの としょかん。\nふるい ほん「こじき」に かいて ある、かみさまの おはなしが よめるのよ。"]].concat((f.yonda||{}).iwato?[]:[["ししょの フミ","まずは「あまのいわと」。\nいせじんぐうに まつられて いる、たいようの かみさまの おはなしよ。"]]),openLibrary);return}
   if(id==="suzu")say([["みこの スズ","いせじんぐうへ ようこそ。\nここは「うちの みや」。たいようの かみさま「あまてらすおおみかみ」を まつって いるの。"],["みこの スズ","この はしは「うじばし」。ながさは やく 100メートル。\nしたを ながれる いすずがわで、てを きよめて から おまいり するのよ。"],["みこの スズ","いせじんぐうでは 20ねんに 1ど、おやしろを あたらしく たてかえるの。\n1300ねん いじょう つづいて いて、つぎは 2033ねんの よてい。"],["みこの スズ","うじばしも、おやしろの たてかえの まえに かけかえるのよ。\nおまいりは「2れい 2はくしゅ 1れい」。おじぎ 2かい・てを 2かい たたいて・さいごに おじぎ 1かい。"],["みこの スズ",(f.camera?"かんばんの ところで、うじばしの しゃしんが とれるわ。":"かんばんの ところは しゃしんスポット よ。")]]);
   if(id==="mise"){
     if(!kenDone("mie"))say([["あんないにんの イセ","ようこそ、みえけんへ！\nうみに ならぶ 2つの いわは「めおといわ」。おおきな しめなわで むすばれて いるんだ。"],["あんないにんの イセ","でも ひがしの なばなばたけに、くろい モヤが でて いるんだ。"],["あんないにんの イセ","その さきの はまでは、おおきな イセエビが あばれて いるって……\nトロヒ、きを つけてね。"]]);
@@ -1992,7 +1994,7 @@ function afterSlide(){
   }
   if(G.screen==="mie4"&&!G.flags.iseSeen){
     G.flags.iseSeen=true;
-    say([["トロヒ","ここが いせじんぐう！\nおおきな もりの なかに、きの はしと とりいが ある。"],["みこさんに はなしかけて みよう。"]]);
+    say([["トロヒ","ここが いせじんぐう！\nおおきな もりの なかに、きの はしと とりいが ある。"],["みこさんに はなしかけて みよう。\nとしょかんでは、かみさまの おはなしが よめるよ。"]]);
   }
   if(G.screen==="mie1"&&!G.flags.mieSeen){
     G.flags.mieSeen=true;
@@ -4631,6 +4633,90 @@ function startSui(id){
     p.append(top,el("p",v.how),q,col,msg,nx);
   };
   next();
+}
+/* ---------- いせの としょかん：こじきの えほん ---------- */
+const TOSHO=(()=>{const c=document.createElement("canvas");c.width=32;c.height=24;const g=c.getContext("2d"),r=(col,x,y,a,b)=>{g.fillStyle=col;g.fillRect(x,y,a,b)};
+  r("#6b5a3e",1,4,30,3);r("#6b5a3e",3,2,26,3);r("#8a7350",5,1,22,2);
+  r("#e8dcc0",3,7,26,16);r("#c9b893",3,7,26,1);
+  r("#8a5a32",13,13,6,10);r("#cfa24a",17,18,1,1);
+  r("#9ad4f5",5,10,6,5);r("#9ad4f5",21,10,6,5);r("#ffffff",5,10,2,1);r("#ffffff",21,10,2,1);
+  [["#e6483d",6],["#4f7fd8",8],["#3fa348",10]].forEach(([col,x])=>{r(col,x-1,12,1,3)});
+  r("#fff8e6",9,8,14,4);r("#6d4426",10,9,2,2);r("#6d4426",13,9,2,2);r("#6d4426",16,9,2,2);r("#6d4426",19,9,2,2);
+  return c})();
+const FUMI=sprite(["................","................",".....nnnnnn.....","....nnnnnnnn....","....nssssssn....","....sesssses....","....ssssssss....",".....ssssss.....","....LLLLLLLL....","...sLLwwLLLLs...","....LLLLLLLL....","....LLLLLLLL....","....KKKKKKKK....","....KK....KK....","....kk....kk....","................"],P);
+/* かみさまの え：x,yは あしもと。ふく・かみの いろ */
+function kami(g,x,y,fu,ka,o){o=o||{};const R=(a,b,w2,h2,c)=>{g.fillStyle=c;g.fillRect(Math.round(x+a),Math.round(y+b),w2,h2)};
+  const z=o.big?1.4:1,H=Math.round(18*z),W=Math.round(10*z);
+  if(o.hikari){g.fillStyle="#ffe27a";g.beginPath();g.arc(x,y-H+4,9*z,0,6.283);g.fill()}
+  R(-W/2,-H+6,W,H-6,fu);R(-W/2-2,-H+8,2,5,fu);R(W/2,-H+8,2,5,fu);
+  R(-4*z,-H,8*z,7,"#f7cda6");R(-4*z,-H-2,8*z,3,ka);if(o.nagai)R(-5*z,-H,2,10,ka),R(3*z,-H,2,10,ka);
+  R(-2*z,-H+3,1,1,"#1b1d2e");R(1*z,-H+3,1,1,"#1b1d2e");
+  if(o.hige)R(-3*z,-H+5,6*z,2,o.hige);if(o.kami)R(-1,-H-5,2,3,ka);
+  R(-W/2+1,-1,3,1,"#1b1d2e");R(W/2-4,-1,3,1,"#1b1d2e");
+}
+function iwa(g,x,y,akeru){g.fillStyle="#6b6258";g.beginPath();g.moveTo(x-30,y);g.lineTo(x-24,y-40);g.lineTo(x+2,y-50);g.lineTo(x+28,y-38);g.lineTo(x+34,y);g.fill();
+  g.fillStyle="#1b1d2e";g.fillRect(x-10,y-28,20,28);
+  if(akeru<1){g.fillStyle="#8a8176";g.fillRect(x-10+akeru*20,y-28,20,28);g.fillStyle="#6b6258";g.fillRect(x-8+akeru*20,y-24,3,3);g.fillRect(x+akeru*20,y-14,4,3)}
+}
+function niwatori(g,x,y,naku){const R=(a,b,w2,h2,c)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w2,h2)};R(0,-8,8,6,"#ffffff");R(6,-12,4,5,"#ffffff");R(7,-14,2,2,"#e6483d");R(10,-10,2,1,"#ffb347");R(-2,-10,3,4,"#3a2a58");R(2,-2,1,2,"#ffb347");R(5,-2,1,2,"#ffb347");
+  if(naku){g.fillStyle="#fff8e6";g.font="bold 7px sans-serif";g.textAlign="center";g.fillText("コケコッコー！",x+4,y-20)}}
+function iwatoPic(g,n){
+  const sora=(c)=>{g.fillStyle=c;g.fillRect(0,0,176,84)},ji=(c)=>{g.fillStyle=c;g.fillRect(0,64,176,20)};
+  if(n===0){sora("#9ad4f5");ji("#62bd4d");g.fillStyle="#fff7c2";for(let i=0;i<12;i++){const a=i/12*6.283;g.fillRect(88+Math.cos(a)*24,36+Math.sin(a)*24-24,3,3)}
+    kami(g,88,40,"#ffffff","#1b1d2e",{hikari:1,nagai:1});g.fillStyle="#3f9a33";for(let x=6;x<176;x+=22)g.fillRect(x,66,10,4)}
+  if(n===1){sora("#c9a27a");ji("#7a6a4a");g.fillStyle="#5a8a3a";for(let x=4;x<176;x+=16)g.fillRect(x,70,6,2);
+    kami(g,60,68,"#3e5fa8","#1b1d2e",{hige:"#1b1d2e",kami:1});g.fillStyle="#fff8e6";g.font="bold 8px sans-serif";g.textAlign="center";g.fillText("ドスン！",60,24);
+    kami(g,130,68,"#ffffff","#1b1d2e",{nagai:1});g.fillStyle="#4f9ad8";g.fillRect(128,54,1,3);g.fillRect(132,55,1,3)}
+  if(n===2){sora("#7a8fb0");ji("#5a6a4a");iwa(g,96,66,0.55);kami(g,90,64,"#ffffff","#1b1d2e",{nagai:1})}
+  if(n===3){sora("#14162a");ji("#1e2236");g.fillStyle="#ffd84d";[[30,52],[60,56],[110,50],[146,55]].forEach(([x,y])=>{g.fillRect(x,y,2,2);g.fillRect(x+5,y,2,2)});
+    g.fillStyle="#9fb0c8";g.font="bold 8px sans-serif";g.textAlign="center";g.fillText("まっくらで なにも みえない……",88,24)}
+  if(n===4){sora("#2a2c48");ji("#3a3f5a");g.fillStyle="#4f9ad8";g.fillRect(0,74,176,4);
+    kami(g,44,70,"#3fa348","#e3e3ea",{hige:"#e3e3ea"});kami(g,70,70,"#c9975b","#1b1d2e");kami(g,96,70,"#8b5fbf","#1b1d2e");niwatori(g,118,70,true);niwatori(g,140,70,false);
+    g.fillStyle="#fff8e6";g.font="bold 7px sans-serif";g.textAlign="center";g.fillText("いい かんがえが ある！",44,30)}
+  if(n===5){sora("#2a2c48");ji("#3a3f5a");g.fillStyle="#ffb347";g.fillRect(14,40,2,24);g.fillRect(160,40,2,24);g.fillStyle="#ffd84d";g.fillRect(13,36,4,5);g.fillRect(159,36,4,5);
+    g.fillStyle="#a06f3c";g.fillRect(74,60,28,8);g.fillStyle="#6d4426";g.fillRect(74,62,28,1);
+    const d=Math.round(Math.sin(Date.now()/150)*2);kami(g,88,60+d,"#f36f9c","#1b1d2e",{nagai:1});g.fillStyle="#3fa348";g.fillRect(96,38+d,6,3);g.fillRect(74,38-d,6,3);
+    kami(g,36,72,"#c9975b","#1b1d2e");kami(g,140,72,"#3fa348","#e3e3ea",{hige:"#e3e3ea"});
+    g.fillStyle="#fff8e6";g.font="bold 7px sans-serif";g.textAlign="center";g.fillText("♪ ♪",36,42);g.fillText("わっはっは！",140,40)}
+  if(n===6){sora("#2a2c48");ji("#3a3f5a");iwa(g,70,66,0.82);g.fillStyle="rgba(255,226,122,.55)";g.beginPath();g.moveTo(72,38);g.lineTo(176,24);g.lineTo(176,60);g.lineTo(72,66);g.fill();
+    g.fillStyle="#cfa24a";g.beginPath();g.arc(120,46,9,0,6.283);g.fill();g.fillStyle="#fff7c2";g.beginPath();g.arc(120,46,6,0,6.283);g.fill();g.fillStyle="#6d4426";g.fillRect(119,55,2,14);
+    kami(g,140,72,"#8b5fbf","#1b1d2e");g.fillStyle="#fff8e6";g.font="bold 8px sans-serif";g.textAlign="center";g.fillText("……だれ？",70,24)}
+  if(n===7){sora("#9ad4f5");ji("#62bd4d");iwa(g,40,66,1);g.fillStyle="#8a8176";g.fillRect(140,44,24,22);
+    kami(g,96,66,"#ffffff","#1b1d2e",{hikari:1,nagai:1});kami(g,124,68,"#a06f3c","#1b1d2e",{big:1,hige:"#1b1d2e"});
+    g.fillStyle="#fff7c2";for(let i=0;i<10;i++){const a=i/10*6.283;g.fillRect(96+Math.cos(a)*22,32+Math.sin(a)*22,2,2)}}
+  if(n===8){sora("#9ad4f5");ji("#e6e0d2");drawIse(g,true)}
+}
+const IWATO=[
+  ["","むかし むかし。そらの うえの「たかまがはら」に、\nたいようの かみさま「アマテラス」が いました。\nアマテラスの おかげで、せかいは いつも あかるく ぽかぽか。"],
+  ["","でも、おとうとの「スサノオ」は あばれんぼう。\nたんぼを こわしたり、おおさわぎ したり。\nアマテラスは かなしく なって しまいました。"],
+  ["","アマテラスは「あまのいわと」という いわやに はいり、\nおおきな いわの とびらを しめて、かくれて しまいました。"],
+  ["","たいようの かみさまが いなく なったので、\nせかいは まっくら。よるが ずっと つづいて、\nわるい ことが つぎつぎ おきました。"],
+  ["","こまった かみさまたちは、かわらに あつまって そうだん。\nちえの かみさま「オモイカネ」が けいかくを たてました。\nまず、あさを よぶ にわとりを なかせます。"],
+  ["","つぎに「アメノウズメ」が おけの うえで、\nたのしく おどりました。\nかみさまたちは おおよろこびで、おおさわぎ！"],
+  ["","「まっくらなのに、どうして みんな たのしそう なの？」\nふしぎに おもった アマテラスが、とびらを すこし あけると……\nさしだされた かがみに、ひかる かみさまが うつりました。"],
+  ["","もっと よく みようと した その とき、\nちからもちの「タヂカラオ」が、アマテラスの てを とって そとへ！\nせかいに また ひかりが もどりました。"],
+  ["","この アマテラスを まつって いるのが、\nいせじんぐうの「うちの みや」なんだよ。\n（「こじき」と いう ふるい ほんに かいて ある おはなし）"]
+];
+function openLibrary(){
+  const f=G.flags,p=menuPanel("いせの としょかん");
+  p.append(el("p","ふるい ほん「こじき」の おはなしが よめるよ。\nほんは これから ふえて いくよ。"));
+  const b=el("button",((f.yonda||{}).iwato?"よんだ　":"")+"あまのいわと");b.type="button";b.style.width="100%";b.addEventListener("click",()=>readIwato(0));p.append(b);
+  const c=el("button","とじる");c.type="button";c.style.width="100%";c.addEventListener("click",closeMenu);p.append(c);
+}
+function readIwato(i){
+  const f=G.flags,p=menuPanel("あまのいわと　"+(i+1)+" / "+IWATO.length);
+  const cv=document.createElement("canvas");cv.width=352;cv.height=168;cv.style.cssText="width:100%;max-width:352px;image-rendering:pixelated;border:6px solid #fff8e6;border-radius:4px";
+  const g=cv.getContext("2d");g.imageSmoothingEnabled=false;
+  const paint=()=>{g.save();g.scale(2,2);iwatoPic(g,i);g.restore()};paint();
+  let tm=null;if(i===5){tm=setInterval(()=>{if(!cv.isConnected){clearInterval(tm);return}paint()},120)}
+  const tx=el("p",IWATO[i][1]);
+  const nx=el("button",i<IWATO.length-1?"つぎへ":"おしまい");nx.type="button";nx.style.width="100%";
+  nx.addEventListener("click",()=>{if(tm)clearInterval(tm);if(i<IWATO.length-1){SFX.talk();readIwato(i+1);return}
+    const first=!(f.yonda||{}).iwato;f.yonda=f.yonda||{};f.yonda.iwato=true;if(first){f.coins=(f.coins||0)+20;save()}SFX.item();updateGoal();
+    say([["ししょの フミ",first?"さいごまで よんだね！ えらい！\nごほうびに コイン 20まい どうぞ。":"また よんで くれて ありがとう！"]])});
+  p.append(cv,tx,nx);
+  if(i>0){const bk=el("button","まえへ");bk.type="button";bk.style.width="100%";bk.addEventListener("click",()=>{if(tm)clearInterval(tm);readIwato(i-1)});p.append(bk)}
+  if(i===3)SFX.boom();
 }
 function showShachi(){
   const f=G.flags,p=menuPanel("シャチの プール");
