@@ -220,7 +220,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ5にち・ノビ なかま";
+const VER="12がつ5にち・でんしゃの たび";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -1273,6 +1273,7 @@ function setupScreen(name){
   /* もりのモヤを払ったあと、モコの場面の前に画面を出ても、戻ったら続きが始まる */
   if(name==="mori"&&G.flags.clear_mori&&!G.flags.moko)G.clearTimer=.5;
   if(name==="oku3"&&G.flags.clear_oku3&&!G.flags.guri)G.clearTimer=.5;
+  {const kk=Object.keys(KEN).find(k=>KEN[k].start===name);if(kk&&NOAIR[kk])G.npcs.forEach(n=>{if(n.id==="hikouki"){n.id="densha";n.img=DENSHA}})}
   spawnFinds(name);
   /* セーブは やどやと、だいじな できごとの ときだけ */
   paintBg();updateGoal();
@@ -1903,7 +1904,7 @@ function talkTo(id){
   }
   if(id==="ojika")say([["わかくさやまの おおジカ","モヤで こころが ざわざわ して、あばれて しまった。\nおじぎを かえして くれて、うれしかったよ。"],["わかくさやまの おおジカ","おじぎは、あいさつの しるし。\nならの しかも、ひとに あたまを さげる ことが あるんだ。"]]);
   if(id==="nshika")say([["しかが こっちを みて、ぺこりと あたまを さげた。"],["トロヒ","……ぺこり。"]]);
-  if(id==="densha")say([["うんてんしの レン","ならけんには くうこうが ないんだ。\nだから ならへは でんしゃで きたよ。"],["うんてんしの レン","つぎは どこへ いく？"]],openMap);
+  if(id==="densha"){const kk=Object.keys(KEN).find(k=>G.screen.startsWith(KEN[k].start.replace(/\d+$/,""))),R=NOAIR[kk]||{},kn=(MIYAGE[(KEN[kk]||{}).miyage]||{}).ken||"ここ";say([["うんてんしの レン",kn+"には、ひこうきの くる くうこうが ないんだ。\nだから "+(R.t==="s"?"しんかんせん":"とっきゅう")+"で、"+R.eki+"の えきに きたよ。"],["うんてんしの レン","つぎは どこへ いく？\nくうこうの ある けんへは ひこうき、ない けんへは でんしゃで いくよ。"]],openMap);}
   if(id==="yamato"){
     if(!kenDone("nara"))say([["あんないにんの ヤマト","ようこそ、ならけんへ！\nあの おおきな たてものが とうだいじの だいぶつでん。なかに おおきな だいぶつさまが いるんだ。"],["あんないにんの ヤマト","でも ひがしの かきばたけに、くろい モヤが でて いるの。\nしかたちも おちつかない。"],["あんないにんの ヤマト","その さきの やまでは、おおきな しかが あばれて いるって……\nトロヒ、きを つけてね。"]]);
     else if(!(f.miyage||{}).kakinohazushi)say([["あんないにんの ヤマト","モヤが はれた！ ありがとう、トロヒ。\nはい、これは かきのはずし。すめしに さかなを のせて、かきの はっぱで つつんだ おすし だよ。"],["あんないにんの ヤマト","ならは うみから とおいでしょ。\nとおくから はこんだ さかなを、かきの はで つつんで だいじに たべたんだって。"],["おみやげ「かきのはずし」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["あんないにんの ヤマト","そうだ、しかばんの カスガさんが あそびたいって。\nはなしかけて みて。"]],
@@ -4158,7 +4159,7 @@ function openMap(){
     const fr=document.createElementNS(NS,"rect");fr.setAttribute("x",4);fr.setAttribute("y",4);fr.setAttribute("width",150);fr.setAttribute("height",110);fr.setAttribute("fill","none");fr.setAttribute("stroke","#8a94a6");fr.setAttribute("stroke-width",2);sv.append(fr);
     Object.keys(JMAP).forEach(nm=>{const o=info(nm),pa=document.createElementNS(NS,"path");pa.setAttribute("d",JMAP[nm]);
       pa.setAttribute("fill",o.clear?"#ffd84d":o.k?"#67c94a":"#7d8799");pa.setAttribute("stroke","#22364a");pa.setAttribute("stroke-width",1.2);
-      if((o.home||o.k)&&!o.here)pa.addEventListener("click",()=>{closeMenu();flyTo(o.home?"mura":KEN[o.k].start,"n")});
+      if((o.home||o.k)&&!o.here)pa.addEventListener("click",()=>goTravel(o.home?"mura":KEN[o.k].start,o.home?"yamanashi":o.k));
       sv.append(pa)});
     p.append(sv);
     const lg=el("p","きいろ：はれた　みどり：いける　はいいろ：まだ");lg.style.fontSize=".8em";p.append(lg)}
@@ -4169,10 +4170,10 @@ function openMap(){
       const k=kenOf(nm),home=nm==="やまなし",here=home?!/^(shizu|kana|tokyo|chiba|saitama|ibaraki|tochigi|gunma|nagano|niigata|toyama|ishikawa|fukui|gifu|aichi|mie|shiga|kyoto|osaka|hyogo|nara|waka|oka|hiro|ymg|izm|totto|sanu)/.test(G.screen):k&&G.screen.startsWith(KEN[k].start.replace(/\d+$/,""));
       const c=el("button");c.type="button";c.className="cell";
       const clear=home||(k&&kenDone(k));
-      c.append(el("span",nm),el("span",here?"いま ここ":clear?"はれた":k?"いける":"まだ"));
+      c.append(el("span",nm),el("span",here?"いま ここ":clear?"はれた":k?"いける":"まだ"));if(home||k){const R=NOAIR[home?"yamanashi":k],tg=el("span",R?(R.t==="s"?"しんかんせん":"とっきゅう"):"ひこうき");tg.style.cssText="font-size:.7em;opacity:.85";c.append(tg)}
       if(clear)c.style.background="rgba(255,216,77,.35)";else if(k)c.style.background="rgba(103,201,74,.35)";
       c.disabled=here||(!home&&!k);
-      c.addEventListener("click",()=>{closeMenu();flyTo(home?"mura":KEN[k].start,"n")});
+      c.addEventListener("click",()=>goTravel(home?"mura":KEN[k].start,home?"yamanashi":k));
       grid.append(c);
     });
     p.append(grid);
@@ -9041,6 +9042,32 @@ function startKaidan(){
   }
   const run=miniRun={S,tick,draw,finish,step,stop(){alive=false;cancelAnimationFrame(raf);if(miniRun===run)miniRun=null}};
   p.append(info,cv,row);draw();raf=requestAnimationFrame(loop);
+}
+/* ---------- のりもの：くうこうの ない けんへは でんしゃ（しんかんせん s・とっきゅう t）。えきの なまえは ほんもの、でんしゃの なまえは オリジナル ---------- */
+const NOAIR={yamanashi:{t:"t",eki:"こうふ"},kanagawa:{t:"s",eki:"しんよこはま"},saitama:{t:"t",eki:"かわごえ"},tochigi:{t:"t",eki:"にっこう"},gunma:{t:"s",eki:"たかさき"},fukui:{t:"s",eki:"ふくい"},gifu:{t:"t",eki:"たかやま"},mie:{t:"t",eki:"いせし"},shiga:{t:"s",eki:"まいばら"},kyoto:{t:"s",eki:"きょうと"},nara:{t:"t",eki:"なら"}};
+function goTravel(dest,k){
+  const R=NOAIR[k],kn=k==="yamanashi"?"やまなしけん":(MIYAGE[(KEN[k]||{}).miyage]||{}).ken||"",p=menuPanel(R?"でんしゃの たび":"ひこうきの たび");
+  const nm=R?(R.t==="s"?"しんかんせん「あおぞらごう」":"とっきゅう「めぶきごう」"):"ひこうき";
+  const info=el("p",R?nm+"で\n"+kn+"の「"+R.eki+"」の えきへ！":"ひこうきで "+kn+"へ！");
+  const cv=document.createElement("canvas");cv.width=352;cv.height=160;cv.style.cssText="width:100%;max-width:352px;border:3px solid #fff8e6;border-radius:6px";
+  const c=cv.getContext("2d");let t=0,last=0,alive=true,raf=0;
+  const draw=()=>{c.setTransform(2,0,0,2,0,0);
+    if(R){c.fillStyle="#9ad4f5";c.fillRect(0,0,176,80);
+      for(let i=0;i<4;i++){const x=((i*60-t*25)%240+240)%240-40;c.fillStyle="#7cc35a";c.beginPath();c.moveTo(x,52);c.lineTo(x+25,26);c.lineTo(x+50,52);c.fill()}
+      c.fillStyle="#62bd4d";c.fillRect(0,52,176,28);c.fillStyle="#9aa3b5";c.fillRect(0,62,176,2);for(let x=-(t*120%12);x<176;x+=12){c.fillStyle="#6d4426";c.fillRect(x,64,6,2)}
+      for(let i=0;i<5;i++){const x=((i*44-t*120)%220+220)%220-20;c.fillStyle="#3f9a33";c.fillRect(x,70,10,6)}
+      const tx=Math.min(40,-120+t*140),bob=Math.floor(t*10)%2;
+      if(R.t==="s"){c.fillStyle="#ffffff";c.fillRect(tx,46+bob,100,14);c.beginPath();c.moveTo(tx+100,46+bob);c.quadraticCurveTo(tx+128,52+bob,tx+124,60+bob);c.lineTo(tx+100,60+bob);c.fill();c.fillStyle="#3e5fa8";c.fillRect(tx,55+bob,118,2);for(let i=0;i<8;i++){c.fillStyle="#5cc8e8";c.fillRect(tx+4+i*12,49+bob,7,3)}c.fillStyle="#1b1d2e";c.fillRect(tx+108,49+bob,8,3)}
+      else{c.fillStyle="#fff0cf";c.fillRect(tx,44+bob,110,16);c.fillStyle="#3fa348";c.fillRect(tx,54+bob,110,3);c.fillStyle="#f36f9c";c.fillRect(tx,51+bob,110,1);for(let i=0;i<9;i++){c.fillStyle="#5cc8e8";c.fillRect(tx+4+i*12,47+bob,7,4)}c.fillStyle="#1b1d2e";c.fillRect(tx+12,59+bob,4,3);c.fillRect(tx+90,59+bob,4,3)}
+      c.font="bold 9px sans-serif";c.textAlign="center";c.fillStyle="#1b1d2e";c.fillText(t<1.6?"ガタン ゴトン……":"まもなく「"+R.eki+"」です",88,16)}
+    else{c.fillStyle="#7cc4f0";c.fillRect(0,0,176,80);for(let i=0;i<5;i++){const x=((i*50-t*60)%250+250)%250-40;c.fillStyle="#ffffff";c.fillRect(x,20+i*11%40,30,6);c.fillRect(x+6,16+i*11%40,16,4)}
+      const px=Math.min(70,-40+t*90),py=40-Math.sin(t*3)*3;c.fillStyle="#ffffff";c.fillRect(px,py,40,8);c.fillStyle="#e6483d";c.fillRect(px+2,py-8,6,8);c.fillStyle="#d9dee8";c.fillRect(px+14,py+6,14,4);c.fillStyle="#5cc8e8";c.fillRect(px+30,py+2,6,3);
+      c.font="bold 9px sans-serif";c.textAlign="center";c.fillStyle="#1b1d2e";c.fillText(t<1.6?"ブーーン……":"まもなく とうちゃく します",88,72)}};
+  const go=()=>{if(!alive)return;alive=false;cancelAnimationFrame(raf);closeMenu();flyTo(dest,"n")};
+  const loop=ts=>{if(!alive)return;if(p.hidden||!p.contains(cv)){alive=false;return}const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;t+=dt;draw();raf=requestAnimationFrame(loop)};
+  const b=el("button","とうちゃく！");b.type="button";b.style.width="100%";b.addEventListener("click",go);
+  p.append(info,cv,b);draw();raf=requestAnimationFrame(loop);
+  if(R)tone(330,.15,"square",.03);SFX.talk();
 }
 function openCameraQuiz(){
   const f=G.flags,p=menuPanel("とくべつ なぞなぞ");
