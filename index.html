@@ -220,7 +220,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ5にち・かがわ";
+const VER="12がつ5にち・ノビ";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -826,7 +826,7 @@ function photoImg(k){
   if(k==="kanagawa")drawMon(g);
   if(k==="shizuoka"){drawFuji(g);g.fillStyle="#62bd4d";g.fillRect(0,48,176,36);for(let y=52;y<84;y+=9){g.fillStyle="#2f8a3a";g.fillRect(0,y,176,5);g.fillStyle="#58b84a";g.fillRect(0,y,176,1)}}
   g.restore();
-  const T=HERO.down[1],who=k==="yamanashi"?[JIIJI,BAABA,T,NAUYU,MOTHER]:k==="kanagawa"?[MOMOJII,MOMOBAA,AKANEBAA,T,HARUNA,HARUMAMA]:k==="shizuoka"?[T,CHAKO]:k==="kagawa"?[T,RITSU,DANYA]:k==="tottori"?[T,SUNAO,SHIORI]:k==="shimane"?[T,IZUMO,MUSUBI]:k==="yamaguchi"?[T,NAGATO,KINTAI]:k==="hiroshima"?[T,ITSUKI,HERAYA]:k==="okayama"?[T,KIBIO,MT_INU,MT_SARU,MT_KIJI]:k==="wakayama"?[T,WKII,KOHARU]:k==="nara"?[T,YAMATO,NSHIKA]:k==="hyogo"?[ANPU,SHII,T,HARIMA]:k==="hyogo_takara"?[BAABA,T]:k==="osaka"?[T,NANIWA]:k==="kyoto"?[T,KMIYA]:k==="shiga"?[T,SHIKO]:k==="mie"?[T,MISE]:k==="mie_ise"?[T,SUZU]:k==="aichi"?[CHIPO,CHIPODOG,T,ANAGO]:k==="gifu"?[T,GHIDA]:k==="fukui"?[T,HAKASE]:k==="ishikawa"?[T,MATSU]:k==="toyama"?[T,TOMI]:k==="niigata"?[OTOSAN,KAEDE,T,YUZU,ABE]:k==="nagano"?[T,AZUSA]:k==="gunma"?[T,YUNO]:k==="tochigi"?[T,ICHIKA]:k==="ibaraki"?[T,MITO]:k==="saitama"?[T,KOBATO]:k==="chiba_shachi"?[SHIIKU,T,PAPA]:k==="chiba"?(G.flags.kuro?[PAPA,T,MASAMUNE,KURONEKO]:[PAPA,T,MASAMUNE]):k==="tokyo"?[T,MIYAKO]:/^tokyo_/.test(k)?[NACCHAN,T,ICCHAN,SHOUCHAN]:[T];
+  const T=HERO.down[1],who=k==="yamanashi"?[JIIJI,BAABA,T,NAUYU,MOTHER]:k==="kanagawa"?[MOMOJII,MOMOBAA,AKANEBAA,T,HARUNA,HARUMAMA]:k==="shizuoka"?[T,CHAKO]:k==="kagawa"?[T,RITSU,NOBI]:k==="tottori"?[T,SUNAO,SHIORI]:k==="shimane"?[T,IZUMO,MUSUBI]:k==="yamaguchi"?[T,NAGATO,KINTAI]:k==="hiroshima"?[T,ITSUKI,HERAYA]:k==="okayama"?[T,KIBIO,MT_INU,MT_SARU,MT_KIJI]:k==="wakayama"?[T,WKII,KOHARU]:k==="nara"?[T,YAMATO,NSHIKA]:k==="hyogo"?[ANPU,SHII,T,HARIMA]:k==="hyogo_takara"?[BAABA,T]:k==="osaka"?[T,NANIWA]:k==="kyoto"?[T,KMIYA]:k==="shiga"?[T,SHIKO]:k==="mie"?[T,MISE]:k==="mie_ise"?[T,SUZU]:k==="aichi"?[CHIPO,CHIPODOG,T,ANAGO]:k==="gifu"?[T,GHIDA]:k==="fukui"?[T,HAKASE]:k==="ishikawa"?[T,MATSU]:k==="toyama"?[T,TOMI]:k==="niigata"?[OTOSAN,KAEDE,T,YUZU,ABE]:k==="nagano"?[T,AZUSA]:k==="gunma"?[T,YUNO]:k==="tochigi"?[T,ICHIKA]:k==="ibaraki"?[T,MITO]:k==="saitama"?[T,KOBATO]:k==="chiba_shachi"?[SHIIKU,T,PAPA]:k==="chiba"?(G.flags.kuro?[PAPA,T,MASAMUNE,KURONEKO]:[PAPA,T,MASAMUNE]):k==="tokyo"?[T,MIYAKO]:/^tokyo_/.test(k)?[NACCHAN,T,ICCHAN,SHOUCHAN]:[T];
   const gap=36,x0=Math.round(176-who.length*gap/2);
   who.forEach((im,i)=>{const x=x0+i*gap+2,y=168-36;g.fillStyle="rgba(0,0,0,.22)";g.fillRect(x+4,y+30,24,4);g.drawImage(im,x,y,32,32)});
   return c;
@@ -1020,7 +1020,7 @@ function setupScreen(name){
   if(/^ibaraki/.test(name))G.enemies.forEach(e=>{e.hp*=8;e.dmg=2});
   G.okita=false;
   if(/^sanu/.test(name))G.enemies.forEach(e=>{e.hp*=30;e.dmg=2});
-  if(name==="sanu1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"ritsu",x:2*TILE,y:4*TILE,img:RITSU},{id:"danya",x:8*TILE,y:4*TILE,img:DANYA});
+  if(name==="sanu1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"ritsu",x:2*TILE,y:4*TILE,img:RITSU},{id:"danya",x:8*TILE,y:4*TILE,img:DANYA},{id:"nobi",x:4*TILE,y:6*TILE,img:kenDone("kagawa")?NOBI:NOBI_S});
   if(name==="sanu2")G.map.sanu2[0][5]=G.flags.clear_sanu2||kenDone("kagawa")?"p":"T";
   if(name==="sanu3"){
     if(!kenDone("kagawa")){G.map.sanu3[8][5]="T";G.boss={kind:"udon",x:88,y:60,vx:52,vy:38,hp:9,st:"roll",t:4,hits:0,pats:[],hitBy:-1,flash:0,calm:false};}
@@ -1813,6 +1813,13 @@ function talkTo(id){
     else if(!(f.miyage||{}).sanukiudon)say([["あんないにんの リツ","モヤが はれた！ ありがとう、トロヒ。\nはい、これは さぬきうどん。ふとくて こしが あるんだ。"],["あんないにんの リツ","かがわは あめが すくなくて、むかしから こめの かわりに むぎを そだてて きたんだって。"],["おみやげ「さぬきうどん」を てに いれた！\n「もちもの」の「おもいで」で みられるよ。"],["あんないにんの リツ","かいだんやの ダンさんが、きょうそう したいって。\nはなしかけて みて。"]],
       ()=>{f.miyage=f.miyage||{};f.miyage.sanukiudon=true;save();SFX.item();updateGoal()});
     else say([["あんないにんの リツ","やまの うえの「こんぴらさん」（ことひらぐう）は、\nほんぐうまで いしだんが 785だん あるんだよ。"],["あんないにんの リツ","オリーブは、1908ねんに 3つの けんで ためしに うえたけど、\nそだてるのに せいこうしたのは かがわの しょうどしま だけ だったんだ。"],["あんないにんの リツ","たかまつの「りつりんこうえん」は、くにの とくべつめいしょうの にわの なかで いちばん ひろいんだって。\n"+(f.camera?"かんばんの ところで、いしだんの しゃしんが とれるよ！":"かんばんの ところは しゃしんスポット だよ。")]]);
+  }
+  if(id==="nobi"){
+    const n=G.npcs.find(q=>q.id==="nobi");
+    if(!kenDone("kagawa")){say([["ピンクの いきものが、まるく ちぢこまって ふるえて いる。"],["？？？","ノビ……。\n（モヤが こわいよう。オリーブばたけの モヤを はらって……）"]]);return}
+    if(n){n.img=NOBI_L;SFX.item();setTimeout(()=>{if(n)n.img=NOBI},1800)}
+    say([["ピンクの ノビ","ノビノビ〜！\nぼく ノビ。からだが うどんみたいに のびーるんだ！"],["ピンクの ノビ","モヤが はれて、また のびのび できるよ。\nありがとう、トロヒ！"],["ピンクの ノビ",["ノビは、ちぢんだり のびたり するのが とくい。\nこしの ある うどんと おなじだね！","すきな ものは、オリーブばたけの おひるね……じゃなくて、かけっこ！\nかいだんも いっきに かけのぼるよ。","はなしかけて くれたら、なんかいでも のびるよ。\nノビーーーン！"][Math.floor(Math.random()*3)]]]);
+    return;
   }
   if(id==="danya"){
     if(!kenDone("kagawa"))say([["かいだんやの ダン","モヤの せいで、かいだんが みえないよ……"]]);
@@ -8887,6 +8894,11 @@ function startWani(){
   const run=miniRun={S,tick,draw,finish,stop(){alive=false;cancelAnimationFrame(raf);if(miniRun===run)miniRun=null}};
   p.append(info,cv,row);raf=requestAnimationFrame(loop);
 }
+/* ピンクの ノビ（かがわ）：まるくて ピンク。からだが うどんみたいに のびる */
+const NOBI_P={...P,p:"#f7a8c0",P:"#e87aa0",w:"#fff0f4",k:"#1b1d2e",r:"#e6483d"};
+const NOBI=sprite(["................","....pp....pp....","...pPp....pPp...","...pppppppppp...","..pppppppppppp..","..ppkwppppkwpp..","..ppkkppppkkpp..",".pppppprrppppppp","pPppppwwwwpppPpp",".ppppwwwwwwpppp.","..pppwwwwwwppp..","..pppppppppppPP.","...pp......pp.P.","................"],NOBI_P);
+const NOBI_S=sprite(["................","................","................","................","................","................","....pp....pp....","...pppppppppp...","..ppkkppppkkpp..",".pppppprrpppppp.","pPpppwwwwwwppPpp",".pppppppppppppp.","..pppppppppppp..","................"],NOBI_P);
+const NOBI_L=sprite(["....pp....pp....","...pPp....pPp...","...pppppppppp...","..ppkwppppkwpp..","..ppkkppppkkpp..","..pppppprrppppp.","...ppppwwppppp..","....ppwwwwppp...","....ppwwwwppp...","....ppwwwwppp...","....ppwwwwppp...","...pppwwwwpppPP.","...pppppppppp.P.","....pp....pp...."],NOBI_P);
 /* ---------- かがわ：こんぴらさんの いしだん・オリーブばたけ・おおうどんだま（ふみ型）・かいだん のぼり ---------- */
 const RITSU=sprite(["................","................",".....nnnnnn.....","....nnnnnnnn....","...nnssssssnn...","...nsesssesn....","....ssssssss....",".....ssssss.....","....LLLLLLLL....","...sLLwwLLLLs...","....LLLLLLLL....","....KKKKKKKK....","....KKKKKKKK....","....kk....kk....","....kk....kk....","................"],{...P,L:"#8fb04a"});
 const DANYA=sprite(["................","................",".....kkkkkk.....","....kkkkkkkk....","....kssssssk....","....sesssses....","....ssssssss....",".....ssssss.....","....bbbbbbbb....","...sbbwwbbbbs...","....bbbbbbbb....","....nnnnnnnn....","....nnnnnnnn....","....nn....nn....","....kk....kk....","................"],{...P,b:"#c9343c"});
