@@ -202,7 +202,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ5にち・わかやま";
+const VER="12がつ5にち・ヤタ";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -612,9 +612,10 @@ const SHIELDS=[null,{name:"きの たて",icon:sprite(["OOOOOO","OooooO","OoyyoO
 /* bestLv＝いちばん つよい ふつうの けん。swordLv＝いま もっている けん（5は やぶの けん） */
 function bestLv(){return G.flags.swordLv||(G.flags.gold?2:1)}
 function swordLv(){const f=G.flags;return f.equip===27&&f.yataken?27:f.equip===26&&f.shikaken?26:f.equip===25&&f.sagiken?25:f.equip===24&&f.takoken?24:f.equip===23&&f.tenguken?23:f.equip===22&&f.tanukiken?22:f.equip===21&&f.ebiken?21:f.equip===20&&f.shachiken?20:f.equip===19&&f.kagaribiken?19:f.equip===18&&f.kyoryuken?18:f.equip===17&&f.kinpakuken?17:f.equip===16&&f.shinkiken?16:f.equip===15&&f.yukiguniken?15:f.equip===14&&f.yamabikoken?14:f.equip===13&&f.darumaken?13:f.equip===12&&f.ichigoken?12:f.equip===11&&f.nebari?11:f.equip===10&&f.jishin?10:f.equip===9&&f.shinjuken?9:f.equip===8&&f.kaminari?8:f.equip===7&&f.minato?7:f.equip===6&&f.fuji?6:f.equip===5&&f.yabu?5:bestLv()}
-function buddy(){const f=G.flags;return f.shizuku&&f.buddy==="shizuku"?"shizuku":f.guri&&f.buddy==="guri"?"guri":f.moko?"moko":null}
+function buddy(){const f=G.flags;return f.hina&&f.buddy==="hina"?"hina":f.shizuku&&f.buddy==="shizuku"?"shizuku":f.guri&&f.buddy==="guri"?"guri":f.moko?"moko":null}
 function shizukuName(){return G.flags.shizukuEvo?"シズクジラ":"シズク"}
-function buddyName(){const b=buddy();return b==="shizuku"?shizukuName():b==="guri"?guriName():mokoName()}
+function hinaName(){return G.flags.hinaEvo?"おおヤタ":"ヤタ"}
+function buddyName(){const b=buddy();return b==="hina"?hinaName():b==="shizuku"?shizukuName():b==="guri"?guriName():mokoName()}
 function guriName(){return G.flags.guriEvo?"グリドン":"グリ"}
 function nakaLv(who){return Math.min(5,Math.floor(((G.flags.naka||{})[who]||0)/4))}
 /* ハートは、ちほうの けんを ぜんぶ はらした ときに 1つ ふえる */
@@ -963,6 +964,7 @@ function setupScreen(name){
   if(/^ibaraki/.test(name))G.enemies.forEach(e=>{e.hp*=8;e.dmg=2});
   G.okita=false;
   if(/^waka/.test(name))G.enemies.forEach(e=>{e.hp*=24;e.dmg=2});
+  if(name==="waka1"&&kenDone("wakayama")&&!G.flags.hina)G.npcs.push({id:"hina",x:5*TILE,y:6*TILE,img:HINA[0]});
   if(name==="waka1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"wkii",x:2*TILE,y:4*TILE,img:WKII},{id:"koharu",x:8*TILE,y:4*TILE,img:KOHARU});
   if(name==="waka2")G.map.waka2[0][5]=G.flags.clear_waka2||kenDone("wakayama")?"p":"T";
   if(name==="waka3"){
@@ -1228,6 +1230,7 @@ function ch2Goal(){
   const wk=G.screen.startsWith("waka"),wkGoal=()=>{
     if(!kenDone("wakayama"))return G.screen==="waka3"?"ひかる あしあとを じゅんばんに ふもう！":G.screen==="waka2"?(f.clear_waka2?"きたへ すすもう":"みかんばたけの モヤを ぜんぶ はらおう"):wk?"ひがしの みかんばたけへ！ モヤを はらおう":"ひこうきで わかやまへ いこう（なちの たきが ある けん）";
     if(!(f.miyage||{}).umeboshi)return "わかやまが はれた！ キイに はなしかけよう";
+    if(!f.hina)return G.screen==="waka1"?"ちいさな くろい ひなが いる。はなしかけて みよう":"わかやまの はじめの ばしょに、だれか まって いるみたい";
     if(!f.yataken)return "ヤタガラスの はねを ガンテツに もって いこう（はね 1・みかん 3・100コイン）";
     if(f.camera&&!(f.album||{}).wakayama)return "わかやまの しゃしんスポットで しゃしんを とろう";
     return "わかやまは クリア！ つぎの けんは じゅんびちゅう";};
@@ -1500,6 +1503,7 @@ function kbVec(){
 /* ---------- 会話 ---------- */
 function say(lines,done){
   /* シズクを つれて いる ときは、なかまの なきごえを シズクの こえに する */
+  if(buddy()==="hina")lines=lines.map(l=>l[1]&&l[0]===hinaName()&&/^モコ/.test(l[1])?[l[0],l[1].replace(/^モコ[^\n]*/,"カァッ！ カァカァ！")]:l);
   if(buddy()==="shizuku")lines=lines.map(l=>l[1]&&l[0]===shizukuName()&&/^モコ/.test(l[1])?[l[0],l[1].replace(/^モコ[^\n]*/,"ピチャッ！ ピチャピチャ！")]:l);
   G.dialog={lines,i:0,shown:0,done};G.mode="dialog";$("talk").hidden=false;drawTalk();
 }
@@ -1614,6 +1618,11 @@ function talkTo(id){
   if(id==="unagi")say([["はまなこの おおうなぎ","はまなこは、うなぎを そだてる ことで ゆうめいなんだ。\nしずおかに きたら、うなぎも おぼえて かえってね。"]]);
   if(id==="chatsumi"){chaPick();return}
   if(id==="chako"&&G.cha)return;
+  if(id==="hina"){
+    say([["ちいさな くろい ひなが、こっちを みて いる。\nよく みると、あしが 3ぼん ある！"],["？？？","カァ…… カァカァ！\n（モヤを はらって くれて ありがとう！ ぼく、ヤタガラスの こども なんだ）"],["？？？","カァッ！\n（ぼくも たびに ついて いきたい！ みちあんないの れんしゅうを するんだ！）"],["ヤタガラスの ひな「ヤタ」が なかまに なった！\nちかくに てきが くると「カァ！」と ないて、びっくり させて とめて くれるよ。"],["つれて いく なかまは、「もちもの」の「なかま」で かえられるよ。\nごはんを あげて なかよく なると、しんか するかも……？"]],
+      ()=>{f.hina=true;f.buddy="hina";G.npcs=G.npcs.filter(n=>n.id!=="hina");save();SFX.item();updateGoal()});
+    return;
+  }
   if(id==="shizuku"){
     say([["あおい しずくの かたちの こが、こっちを みて いる。"],["？？？","ピチャ…… ピチャピチャ！\n（モヤを はらって くれて ありがとう！ ぼく、はまなこの しずくの こ なんだ）"],["？？？","ピチャッ！\n（ぼくも いっしょに いきたい！ みずでっぽうで てつだうよ！）"],["しずくの こ「シズク」が なかまに なった！\nとおくの てきに みずでっぽうを うって、おちて いる コインも あつめて くれるよ。"],["つれて いく なかまは、「もちもの」の「なかま」で かえられるよ。\nごはんを あげて なかよく なると、しんか するかも……？"]],
       ()=>{f.shizuku=true;f.buddy="shizuku";G.npcs=G.npcs.filter(n=>n.id!=="shizuku");save();SFX.item();updateGoal()});
@@ -2538,7 +2547,7 @@ function update(dt){
       else if(e.type==="hidama"){if(e.dash===undefined){e.dash=true;e.dx=Math.random()<.5?.7:-.7;e.dy=Math.random()<.5?.7:-.7}}
       else if(e.t<=0&&e.type==="kani"){[e.dx,e.dy]=[[1,0],[-1,0],[0,0]][Math.floor(Math.random()*3)];e.t=.5+Math.random()*.8}
       else if(e.t<=0){const a=Math.floor(Math.random()*5);[e.dx,e.dy]=[[1,0],[-1,0],[0,1],[0,-1],[0,0]][a];e.t=.7+Math.random()*1.1}
-      const v=(e.type==="toge"?27:e.type==="kani"?36:e.type==="tobi"?(e.dash?95:24):e.type==="hebi"?(e.dash?88:0):e.type==="yuki"?(e.dash?74:0):e.type==="hidama"?50:19)*dt,mx=e.dx*v,my=e.dy*v;
+      const v=(e.type==="toge"?27:e.type==="kani"?36:e.type==="tobi"?(e.dash?95:24):e.type==="hebi"?(e.dash?88:0):e.type==="yuki"?(e.dash?74:0):e.type==="hidama"?50:19)*dt*(e.hold>0?0:1),mx=e.dx*v,my=e.dy*v;if(e.hold>0)e.hold-=dt;
       if(!blk(e.x+mx+2,e.y+6,11,9))e.x+=mx;else if(e.type==="hidama")e.dx=-e.dx;else if(e.type!=="toge")e.t=0;
       if(!blk(e.x+2,e.y+my+6,11,9))e.y+=my;else if(e.type==="hidama")e.dy=-e.dy;else if(e.type!=="toge")e.t=0;
     }
@@ -2551,7 +2560,7 @@ function update(dt){
     }
     if(overlap(plBox(),box)&&e.flash<=0)hurt(e.dmg||1,e.x,e.y);
   });
-  {const bd=buddy();if(bd==="moko")updMoko(dt);else if(bd==="guri")updGuri(dt);else if(bd==="shizuku")updShizuku(dt)}
+  {const bd=buddy();if(bd==="hina")updHina(dt);else if(bd==="moko")updMoko(dt);else if(bd==="guri")updGuri(dt);else if(bd==="shizuku")updShizuku(dt)}
   if(abeWith())updAbe(dt);
   G.enemies=G.enemies.filter(e=>{
     if(e.hp>0)return true;
@@ -3602,7 +3611,14 @@ function renderWorld(){
     list.push({y:B.h>2?999:B.y+14,draw(){drawRyu(B)}});
     B.fires.forEach(f=>list.push({y:f.y+4,draw(){drawFire(f)}}));
   }else if(B)list.push({y:B.y+10,draw(){B.kind==="unagi"?drawUnagi(B):drawBoss(B)}});
-  if(buddy()==="shizuku"){
+  if(buddy()==="hina"){
+    const pos=mokoPos(),evo=G.flags.hinaEvo,M=G.yh,fr=Math.floor(G.time*(evo?6:8))%2,bob=Math.sin(G.time*4)*2;
+    list.push({y:pos[1],draw(){
+      w.fillStyle="rgba(0,0,0,.18)";w.beginPath();w.ellipse(pos[0]+8,pos[1]+15,5,2,0,0,6.283);w.fill();
+      w.drawImage((evo?HINA2:HINA)[fr],Math.round(pos[0]+(evo?0:1)),Math.round(pos[1]-4+bob));
+      if(M&&M.caw>0){w.strokeStyle="rgba(255,216,77,"+Math.min(1,M.caw*2)+")";w.lineWidth=2;w.beginPath();w.arc(pos[0]+8,pos[1]+4,M.r*(1-M.caw/.5),0,6.283);w.stroke();w.lineWidth=1;
+        w.fillStyle="#fff8e6";w.font="bold 7px sans-serif";w.textAlign="center";w.fillText("カァ！",pos[0]+8,pos[1]-8)}}});
+  }else if(buddy()==="shizuku"){
     const pos=mokoPos(),evo=G.flags.shizukuEvo,M=G.sz,fr=Math.floor(G.time*6)%2,bob=Math.sin(G.time*5)*1.5;
     list.push({y:pos[1],draw(){w.drawImage((evo?SHIZUKU2:SHIZUKU)[fr],Math.round(pos[0]+(evo?0:1)),Math.round(pos[1]+2+bob));
       if(M&&M.atk>0){w.strokeStyle="#bfe9ff";w.lineWidth=2;w.beginPath();w.moveTo(pos[0]+8,pos[1]+8);w.lineTo(M.ax+8,M.ay+8);w.stroke();w.lineWidth=1}}});
@@ -3656,7 +3672,7 @@ function drawHud(){
   if(G.flags.sword){ctx.drawImage(SWORDS[swordLv()-1].icon,x,4);x-=12}
   if(G.flags.shield){ctx.drawImage(SHIELDS[G.flags.shield].icon,x+1,4);x-=10}
   if(G.flags.key&&!G.flags.gate||G.flags.quizKey&&!G.flags.quizGate){ctx.drawImage(KEY,x,4);x-=12}
-  if(G.flags.moko){const m=buddy()==="shizuku"?(G.flags.shizukuEvo?SHIZUKU2[0]:SHIZUKU[0]):buddy()==="guri"?(G.flags.guriEvo?GURI2[0]:GURI[0]):G.flags.mokoFinal?MOKO3[0]:G.flags.mokoEvo?MOKO2[0]:MOKO[0];ctx.drawImage(m,0,0,m.width,11,x-3,3,m.width*.8,9)}
+  if(G.flags.moko){const m=buddy()==="hina"?(G.flags.hinaEvo?HINA2[0]:HINA[0]):buddy()==="shizuku"?(G.flags.shizukuEvo?SHIZUKU2[0]:SHIZUKU[0]):buddy()==="guri"?(G.flags.guriEvo?GURI2[0]:GURI[0]):G.flags.mokoFinal?MOKO3[0]:G.flags.mokoEvo?MOKO2[0]:MOKO[0];ctx.drawImage(m,0,0,m.width,11,x-3,3,m.width*.8,9)}
 }
 function render(){
   if(G.slide){
@@ -5556,11 +5572,11 @@ function openKenPick(){
   subBack(p);
 }
 /* なかま：つれて いく こを えらぶ・ごはんを あげて なかよく なる */
-const FOOD=["donguri","kinomi","kinoko","mikan","nikuman","senbei","rakka","negi","renkon","ichigo","kyabetsu","banana"],SUKI={moko:["kinomi","mikan","ichigo"],guri:["donguri","kinoko","rakka"],shizuku:["nikuman","senbei","renkon"]};
+const FOOD=["donguri","kinomi","kinoko","mikan","kaki","nikuman","senbei","rakka","negi","renkon","ichigo","kyabetsu","banana"],SUKI={moko:["kinomi","mikan","ichigo"],guri:["donguri","kinoko","rakka"],shizuku:["nikuman","senbei","renkon"],hina:["mikan","kaki","donguri"]};
 function openNakama(msg){
   const f=G.flags,p=menuPanel("なかま"),items=f.items=f.items||{},naka=f.naka=f.naka||{},cur=buddy();
   const star=who=>"★".repeat(nakaLv(who))+"☆".repeat(5-nakaLv(who));
-  [["moko",mokoName(),f.moko,"てきに たいあたり・ハートを なおす"],["guri",guriName(),f.guri,"つよい たいあたり・コインや どんぐりを ほりだす"],["shizuku",shizukuName(),f.shizuku,"とおくの てきに みずでっぽう・コインを あつめる"]].forEach(([who,name,has,note])=>{
+  [["moko",mokoName(),f.moko,"てきに たいあたり・ハートを なおす"],["guri",guriName(),f.guri,"つよい たいあたり・コインや どんぐりを ほりだす"],["shizuku",shizukuName(),f.shizuku,"とおくの てきに みずでっぽう・コインを あつめる"],["hina",hinaName(),f.hina,"カァ！と ないて、ちかくの てきを びっくり させて とめる"]].forEach(([who,name,has,note])=>{
     if(!has)return;
     const b=el("button",name+"　"+star(who)+(cur===who?"（いま）":""));b.type="button";b.style.width="100%";if(cur!==who)b.className="sub";b.disabled=cur===who;
     b.addEventListener("click",()=>{f.buddy=who;save();SFX.clink();openNakama()});
@@ -5580,6 +5596,11 @@ function feedBuddy(id){
   const before=nakaLv(who),suki=SUKI[who].includes(id);
   f.items[id]--;naka[who]=(naka[who]||0)+(suki?2:1);save();SFX.heart();
   const nm=buddyName(),up=nakaLv(who)>before;
+  if(who==="hina"&&!f.hinaEvo&&nakaLv("hina")>=3){
+    f.hinaEvo=true;save();closeMenu();SFX.boom();
+    say([["ヤタの からだが ひかりだした……！"],["ヤタは「おおヤタ」に しんか した！\nはねが のびて、3ぼんの あしも しっかり。カァ！の こえが とおくまで とどく！"],["おおヤタ","カァーッ！\n（いつも ごはんを ありがとう！ これからも みちあんない するよ）"]],()=>{SFX.item();updateGoal()});
+    return;
+  }
   if(who==="shizuku"&&!f.shizukuEvo&&nakaLv("shizuku")>=3){
     f.shizukuEvo=true;save();closeMenu();SFX.boom();
     say([["シズクの からだが ひかりだした……！"],["シズクは「シズクジラ」に しんか した！\nみずでっぽうが もっと つよく、はやく なった！"],["シズクジラ","プシューッ！\n（いつも ごはんを ありがとう！）"]],()=>{SFX.item();updateGoal()});
@@ -5601,6 +5622,22 @@ function miniUnlockCheck(){
   const u=f.miniOpen=f.miniOpen||{},x=MINI_OPEN.find(([id,k])=>!u[id]&&kenDone(k));if(!x)return;
   u[x[0]]=true;save();
   say(x[3].concat([["ミニゲーム「"+MINI[x[0]].name+"」で あそべるように なった！\n「もちもの」の「あそぶ」から えらべるよ。"]]),()=>{SFX.item()});
+}
+/* ---------- なかま：ヤタガラスの ひな「ヤタ」（きんきの なかま）。カァ！で ちかくの てきを びっくり させて とめる ---------- */
+const HINA_P={...P,k:"#1b1d2e",K:"#3e4466",y:"#e8b830",f:"#5a5f86"};
+const HINA=[sprite(["..............","....kkkk......","...kkkkkk.....","..kkKwkkkk....","yykkkkkkkk....","..kkkkkkkkk...",".fkkkkkkkkkf..","ffkkKKKKkkkff.",".fkkKKKKkkkf..","..kkkkkkkk....","...y..y..y....","...yy.yy.yy..."],HINA_P),
+  sprite(["..............","....kkkk......","...kkkkkk.....","..kkKwkkkk....","yykkkkkkkk....","..kkkkkkkkk...","..kkkkkkkkk...","fkkkKKKKkkkkf.","ffkkKKKKkkkff.","..kkkkkkkk....","...y..y..y....","...yy.yy.yy..."],HINA_P)];
+const HINA2=[sprite(["................",".....kkkk.......","....kkkkkk......","...kkKwkkkk.....","yyykkkkkkkk.....","...kkkkkkkkk....","ffkkkkkkkkkkkff.","fffkkKKKKkkkfff.",".ffkkKKKKKkkff..","...kkkkkkkkk....","....kkkkkkk.....","....y..y..y.....","....yy.yy.yy...."],HINA_P),
+  sprite(["................",".....kkkk.......","....kkkkkk......","...kkKwkkkk.....","yyykkkkkkkk.....","...kkkkkkkkk....","...kkkkkkkkk....","fkkkkKKKKkkkkkf.","ffkkkKKKKKkkkff.","...kkkkkkkkk....","....kkkkkkk.....","....y..y..y.....","....yy.yy.yy...."],HINA_P)];
+function updHina(dt){
+  const M=G.yh||(G.yh={cd:2,caw:0,r:40}),evo=G.flags.hinaEvo;if(M.caw>0)M.caw-=dt;
+  if(G.mode!=="play")return;
+  M.cd-=dt;if(M.cd>0)return;
+  const [hx,hy]=mokoPos(),R=evo?72:52,near=G.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-hx,e.y-hy)<R);
+  if(!near.length){M.cd=.3;return}
+  M.r=R;M.caw=.5;M.cd=(evo?2.4:3.2)*(1-.05*nakaLv("hina"));tone(evo?620:760,.12,"square",.04);
+  near.forEach(e=>{e.hold=evo?2.2:1.5;e.hp-=1;e.flash=.15;const a=Math.atan2(e.y-hy,e.x-hx);e.kx=Math.cos(a)*90;e.ky=Math.sin(a)*90;e.kt=.12;puff(e.x+8,e.y+4,4,"#ffd84d")});
+  if(!G.yhTold){G.yhTold=true;toast(hinaName()+"が「カァ！」で てきを びっくり させたよ")}
 }
 /* シズクの おてつだい：とおくの てきに みずでっぽう、おちて いる ものを ひきよせる */
 function updShizuku(dt){
