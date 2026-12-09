@@ -241,7 +241,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ9にち・くまもと・みそ";
+const VER="12がつ9にち・けんカード";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -4535,10 +4535,33 @@ function openMiyage(){
   p.append(el("p","ほかの けんの おみやげは、これからの たびで！"));
   const b=el("button","もどる");b.type="button";b.addEventListener("click",openBag);p.append(b);
 }
+/* けんカード：しゃしんを おすと でる。あたらしい まめちしきは ふやさず、ゲームに ある ことから 3つだけ（12/9 まゆかさん「じょうほうが おおすぎて おぼえてない」） */
+function kenCardInfo(k){
+  const ken=k.split("_")[0],K=KEN[ken],name=K?K.name:ken==="yamanashi"?"やまなし":ken;
+  const ch=Object.values(CHIHO).find(c=>c.kens.includes(ken)),chiho=ch?ch.name:ken==="yamanashi"?"ちゅうぶちほう":"";
+  const place=(PHOTO[k]||"").replace(/（[^）]*）$/,"");
+  const h=HOSAKU[ken],crop=h&&ITEM[h.kind]?ITEM[h.kind].name:"",top=h&&/いちばん/.test(h.info||"");
+  const m=K&&MIYAGE[K.miyage]?MIYAGE[K.miyage].name:"";
+  if(ken==="yamanashi")return {name,chiho,place,crop:"ぶどう・もも",top:true,miyage:"",home:true};
+  return {name,chiho,place,crop,top,miyage:m};
+}
+function openKenCard(k,fromShot){
+  const c=kenCardInfo(k),p=menuPanel(c.name+"けん");
+  const i=new Image();i.src=photoImg(k).toDataURL();i.alt="";i.style.cssText="width:100%;max-width:352px;image-rendering:pixelated;border:6px solid #fff8e6;border-radius:4px";p.append(i);
+  if(c.chiho){const t=el("p",c.chiho+" の けん"+(c.home?"（トロヒの いえが ある ところ）":""));t.style.cssText="font-weight:bold;margin:.3em 0";p.append(t)}
+  const box=el("div");box.style.cssText="background:rgba(255,248,230,.12);border:2px solid #fff8e6;border-radius:8px;padding:8px 12px;text-align:left;line-height:1.9;font-size:1.05em;width:100%;max-width:340px;box-sizing:border-box";
+  const row=(a,b)=>{if(!b)return;const d=el("div");const x=el("b",a);x.style.cssText="color:#ffd84d;display:block;font-size:.85em";d.style.marginBottom="6px";d.append(x,b);box.append(d)};
+  row("ゆうめいな ところ",c.place);
+  row("たくさん とれる",c.crop?c.crop+(c.top?"（にほんいち！）":""):"");
+  row("おみやげ",c.miyage);
+  p.append(el("p","これだけ おぼえよう！"),box);
+  const b=el("button","アルバムに もどる");b.type="button";b.addEventListener("click",()=>openAlbum(fromShot));p.append(b);
+}
 function openAlbum(fromShot){
   const f=G.flags,ks=Object.keys(PHOTO).filter(k=>(f.album||{})[k]),p=menuPanel(`アルバム　${ks.length}まい`);
   if(!ks.length)p.append(el("p","まだ しゃしんが ないよ。\nしゃしんスポットで とって みよう。"));
-  ks.forEach(k=>{const i=new Image();i.src=photoImg(k).toDataURL();i.alt="";i.style.cssText="width:100%;max-width:352px;image-rendering:pixelated;border:6px solid #fff8e6;border-radius:4px";p.append(i,el("p",PHOTO[k]))});
+  if(ks.length){const h=el("p","しゃしんを おすと、その けんの「これだけ おぼえよう」が みられるよ。");h.style.fontSize=".85em";p.append(h)}
+  ks.forEach(k=>{const i=new Image();i.src=photoImg(k).toDataURL();i.alt=PHOTO[k];i.style.cssText="width:100%;max-width:352px;image-rendering:pixelated;border:6px solid #fff8e6;border-radius:4px;cursor:pointer";i.addEventListener("click",()=>openKenCard(k,fromShot));p.append(i,el("p",PHOTO[k]))});
   const b=el("button",fromShot?"とじる":"もどる");b.type="button";b.addEventListener("click",fromShot?closeMenu:openBag);p.append(b);
 }
 /* ---------- ミニゲーム（オリジナルの おちものパズル 2つ） ---------- */
