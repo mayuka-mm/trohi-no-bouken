@@ -253,7 +253,7 @@ const MAPS={
  doukutsu:["###########","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#_________#","#####_#####"]
 };
 /* ばんの しるし。version.txt と ちがって いたら、あたらしい ばんを とりに いく */
-const VER="12がつ10にち・おきなわ";
+const VER="12がつ10にち・おきなわ2";
 (function(){
   if(location.hash||!/^https?:$/.test(location.protocol))return;
   const m=/[?&]v=(\d+)/.exec(location.search);if(m&&Date.now()-Number(m[1])<60000)return;
@@ -914,7 +914,7 @@ function photoImg(k){
   if(k==="kanagawa")drawMon(g);
   if(k==="shizuoka"){drawFuji(g);g.fillStyle="#62bd4d";g.fillRect(0,48,176,36);for(let y=52;y<84;y+=9){g.fillStyle="#2f8a3a";g.fillRect(0,y,176,5);g.fillStyle="#58b84a";g.fillRect(0,y,176,1)}}
   g.restore();
-  const T=HERO.down[1],who=k==="yamanashi"?[JIIJI,BAABA,T,NAUYU,MOTHER]:k==="kanagawa"?[MOMOJII,MOMOBAA,AKANEBAA,T,HARUNA,HARUMAMA]:k==="shizuoka"?[T,CHAKO]:k==="okinawa"?[ASAMI,T,MINAMI,UMITO]:k==="kagoshima"?[T,SAKUNO,GONZO]:k==="miyazaki"?[T,HINANO,NAGITO]:k==="oita"?[T,WAKUKO,MOKUTA]:k==="kumamoto"?[MISO,MISOKIDS,T,KAYA]:k==="nagasaki"?[T,SHIMAKO,KAITO]:k==="saga"?[T,NORIKA,SORATA]:k==="fukuoka"?[T,SHION,GENTA]:k==="kochi"?[T,YUZUHA,KATSUJI]:k==="ehime"?[T,MICHIRU,TAIZO]:k==="tokushima"?[T,NARUMI,TSUTA]:k==="kagawa"?[T,RITSU,NOBI]:k==="tottori"?[T,SUNAO,SHIORI]:k==="shimane"?[T,IZUMO,MUSUBI]:k==="yamaguchi"?[T,NAGATO,KINTAI]:k==="hiroshima"?[T,ITSUKI,HERAYA]:k==="okayama"?[T,KIBIO,MT_INU,MT_SARU,MT_KIJI]:k==="wakayama"?[T,WKII,KOHARU]:k==="nara"?[T,YAMATO,NSHIKA]:k==="hyogo"?[ANPU,SHII,T,HARIMA]:k==="hyogo_takara"?[BAABA,T]:k==="osaka"?[T,NANIWA]:k==="kyoto"?[T,KMIYA]:k==="shiga"?[T,SHIKO]:k==="mie"?[T,MISE]:k==="mie_ise"?[T,SUZU]:k==="aichi"?[CHIPO,CHIPODOG,T,ANAGO]:k==="gifu"?[T,GHIDA]:k==="fukui"?[T,HAKASE]:k==="ishikawa"?[T,MATSU]:k==="toyama"?[T,TOMI]:k==="niigata"?[OTOSAN,KAEDE,T,YUZU,ABE]:k==="nagano"?[T,AZUSA]:k==="gunma"?[T,YUNO]:k==="tochigi"?[T,ICHIKA]:k==="ibaraki"?[T,MITO]:k==="saitama"?[T,KOBATO]:k==="chiba_shachi"?[SHIIKU,T,PAPA]:k==="chiba"?(G.flags.kuro?[PAPA,T,MASAMUNE,KURONEKO]:[PAPA,T,MASAMUNE]):k==="tokyo"?[T,MIYAKO]:/^tokyo_/.test(k)?[NACCHAN,T,ICCHAN,SHOUCHAN]:[T];
+  const T=HERO.down[1],who=k==="yamanashi"?[JIIJI,BAABA,T,NAUYU,MOTHER]:k==="kanagawa"?[MOMOJII,MOMOBAA,AKANEBAA,T,HARUNA,HARUMAMA]:k==="shizuoka"?[T,CHAKO]:k==="okinawa"?[AAMI,T,MINAMI,UMITO]:k==="kagoshima"?[T,SAKUNO,GONZO]:k==="miyazaki"?[T,HINANO,NAGITO]:k==="oita"?[T,WAKUKO,MOKUTA]:k==="kumamoto"?[MISO,MISOKIDS,T,KAYA]:k==="nagasaki"?[T,SHIMAKO,KAITO]:k==="saga"?[T,NORIKA,SORATA]:k==="fukuoka"?[T,SHION,GENTA]:k==="kochi"?[T,YUZUHA,KATSUJI]:k==="ehime"?[T,MICHIRU,TAIZO]:k==="tokushima"?[T,NARUMI,TSUTA]:k==="kagawa"?[T,RITSU,NOBI]:k==="tottori"?[T,SUNAO,SHIORI]:k==="shimane"?[T,IZUMO,MUSUBI]:k==="yamaguchi"?[T,NAGATO,KINTAI]:k==="hiroshima"?[T,ITSUKI,HERAYA]:k==="okayama"?[T,KIBIO,MT_INU,MT_SARU,MT_KIJI]:k==="wakayama"?[T,WKII,KOHARU]:k==="nara"?[T,YAMATO,NSHIKA]:k==="hyogo"?[ANPU,SHII,T,HARIMA]:k==="hyogo_takara"?[BAABA,T]:k==="osaka"?[T,NANIWA]:k==="kyoto"?[T,KMIYA]:k==="shiga"?[T,SHIKO]:k==="mie"?[T,MISE]:k==="mie_ise"?[T,SUZU]:k==="aichi"?[CHIPO,CHIPODOG,T,ANAGO]:k==="gifu"?[T,GHIDA]:k==="fukui"?[T,HAKASE]:k==="ishikawa"?[T,MATSU]:k==="toyama"?[T,TOMI]:k==="niigata"?[OTOSAN,KAEDE,T,YUZU,ABE]:k==="nagano"?[T,AZUSA]:k==="gunma"?[T,YUNO]:k==="tochigi"?[T,ICHIKA]:k==="ibaraki"?[T,MITO]:k==="saitama"?[T,KOBATO]:k==="chiba_shachi"?[SHIIKU,T,PAPA]:k==="chiba"?(G.flags.kuro?[PAPA,T,MASAMUNE,KURONEKO]:[PAPA,T,MASAMUNE]):k==="tokyo"?[T,MIYAKO]:/^tokyo_/.test(k)?[NACCHAN,T,ICCHAN,SHOUCHAN]:[T];
   const gap=36,x0=Math.round(176-who.length*gap/2);
   who.forEach((im,i)=>{const x=x0+i*gap+2,y=168-36;g.fillStyle="rgba(0,0,0,.22)";g.fillRect(x+4,y+30,24,4);g.drawImage(im,x,y,32,32)});
   return c;
@@ -1119,7 +1119,7 @@ function setupScreen(name){
   if(/^ibaraki/.test(name))G.enemies.forEach(e=>{e.hp*=8;e.dmg=2});
   G.okita=false;
   if(/^naha/.test(name))G.enemies.forEach(e=>{e.hp*=41;e.dmg=2});
-  if(name==="naha1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"minami",x:2*TILE,y:4*TILE,img:MINAMI},{id:"umito",x:8*TILE,y:4*TILE,img:UMITO},{id:"asami",x:2*TILE,y:6*TILE,img:ASAMI});
+  if(name==="naha1")G.npcs.push({id:"hikouki",x:112,y:104,img:HIKOUKI,big:1},{id:"minami",x:2*TILE,y:4*TILE,img:MINAMI},{id:"umito",x:8*TILE,y:4*TILE,img:UMITO},{id:"aami",x:2*TILE,y:6*TILE,img:AAMI});
   if(name==="naha2")G.map.naha2[0][5]=G.flags.clear_naha2||kenDone("okinawa")?"p":"T";
   if(name==="naha3"){
     const nb=(c)=>({kind:"taifuu",x:88,y:c?70:56,st:c?"calm":"storm",a:0,t:0,hp:c?0:12,cuts:0,inn:false,it:0,bt:0,kb:0,vx:0,vy:0,nx:88,ny:56,hitBy:-1,flash:0,calm:!!c,msg:"",mt:0});
@@ -2065,11 +2065,11 @@ function talkTo(id){
   if(id==="saru")say([["さんびきの サル","なすは、うしが たくさん いる こうげん。\nおいしい ぎゅうにゅうが とれるんだ。おんせんも あるよ。ウキッ！"]]);
   if(id==="daruma")say([["おおだるま","たかさきは だるまづくりで ゆうめい。\nにほんの だるまの やく 8わりが、ここで つくられて いると いわれて おる。"],["おおだるま","わしの まゆげは つる、ひげは かめの かたち。\nどちらも えんぎの いい いきもの じゃ。"]]);
   if(id==="taifuu")say([["かぜのこ","いまは そよそよ〜っと ふいて いるよ。\nすずしいでしょ？"]]);
-  if(id==="asami"){
-    if(!f.asamiMet)say([["あさみさん","あれ、トロヒくん？ とおくまで よく きたね！"],["あさみさん","わたしは、ママの だいがくの せんぱい なんだよ。"]],()=>{f.asamiMet=true;save()});
-    else if(!kenDone("okinawa"))say([["あさみさん","モヤと つよい かぜで、うみが あれて いるの。\nトロヒくん、きを つけてね。"]]);
-    else if(!f.asamiOrei)say([["あさみさん","トロヒくん、すごい！ うみが また あおく なったよ。"],["あさみさん","これ、おきなわの さとうきび。たびに もって いってね。\nママに よろしくね。"],["さとうきびを 3こ もらった！"]],()=>{f.asamiOrei=true;getItem("satoukibi");getItem("satoukibi");getItem("satoukibi");save()});
-    else say([["あさみさん","おかえり、トロヒくん。\nすこし やすんで いってね。"],["あさみさんと おしゃべりした。"]],()=>{SFX.heart();if(G.hp<G.maxHp){G.hp=Math.min(G.maxHp,G.hp+1);toast("げんきが でた！ ハートが 1つ もどった")}});
+  if(id==="aami"){
+    if(!f.aamiMet)say([["あーみさん","あれ、トロヒくん？ とおくまで よく きたね！"],["あーみさん","わたしは、ママの だいがくの せんぱい なんだよ。"]],()=>{f.aamiMet=true;save()});
+    else if(!kenDone("okinawa"))say([["あーみさん","モヤと つよい かぜで、うみが あれて いるの。\nトロヒくん、きを つけてね。"]]);
+    else if(!f.aamiOrei)say([["あーみさん","トロヒくん、すごい！ うみが また あおく なったよ。"],["あーみさん","これ、おきなわの さとうきび。たびに もって いってね。\nママに よろしくね。"],["さとうきびを 3こ もらった！"]],()=>{f.aamiOrei=true;getItem("satoukibi");getItem("satoukibi");getItem("satoukibi");save()});
+    else say([["あーみさん","おかえり、トロヒくん。\nすこし やすんで いってね。"],["あーみさんと おしゃべりした。"]],()=>{SFX.heart();if(G.hp<G.maxHp){G.hp=Math.min(G.maxHp,G.hp+1);toast("げんきが でた！ ハートが 1つ もどった")}});
   }
   if(id==="minami"){
     if(!kenDone("okinawa"))say([["あんないにんの ミナミ","ようこそ、おきなわけんへ！\nほんとうは うみが とっても きれい なんだけど、いまは モヤと かぜで まっくら。"],["あんないにんの ミナミ","モヤは ひがしの さとうきびばたけから でて いるよ。"],["あんないにんの ミナミ","その さきに、モヤの たいふうが いるの。\nたいふうの まんなかの「め」は、かぜが しずか なんだって。"]]);
@@ -6963,7 +6963,7 @@ function msgNew(){
   Object.keys(KEN).forEach(k=>{if(kenDone(k)&&MSG_KEN[k]&&!seen["k_"+k])out.push("k_"+k)});
   if(f.chipoMet&&!seen.chipo)out.push("chipo");
   if(f.misoMet&&!seen.miso)out.push("miso");
-  if(f.asamiMet&&!seen.asami)out.push("asami");
+  if(f.aamiMet&&!seen.aami)out.push("aami");
   [["osaka","om_osaka"],["kanagawa","om_kana"],["hiroshima","om_hiro"]].forEach(([k,id])=>{if(kenDone(k)&&!seen[id])out.push(id)});
   Object.keys(f.todokeSeen||{}).forEach(k=>{if(MIYAGE[k]&&!seen["t_"+k])out.push("t_"+k)});
   return out;
@@ -7057,7 +7057,7 @@ function openMsg(){
       om_kana:[["トロヒ、かながわに いったんだね。","トロヒが 1さいから 1ねんくらい、\nみんなで「さがみはら」に すんで いたんだよ。","さがみはらも、おなじ かながわけんの まち なんだよ。"],[["おぼえて ない","まだ 1さい だったもんね。\nちいさくて、かわいかったなあ。"],["そのあとは？","そのあとは せんだいに ひっこして、\n1ねんせいの はるに やまなしに きたんだよ。"]]],
       om_hiro:[["トロヒ、ひろしまに いったんだね。","ひろしまは、トロヒが うまれた まち なんだよ。\n1さいに なるまで すんで いたの。","ろめんでんしゃに のって、トロヒと あちこち いったんだよ。\nママの おもいでの まち。"],[["しらなかった！","トロヒが あかちゃんの とき だもんね。\nこんど しゃしんを いっしょに みようね。"],["ろめんでんしゃ みたよ","みどりの でんしゃ、みた？\nなつかしいなあ。"]]]}[id];
       mama(O[0],()=>ask(O[1],b=>mama([O[1][b][1]],next)));return}
-    if(id==="asami"){const c=[["やさしかった","よかったね。\nあえて うれしかった でしょう。"],["おしゃべり した","なにを はなしたの？\nかえったら きかせてね。"]];mama(["あさみさんに あったんだって？\nママの だいがくの せんぱい なんだよ。"],()=>ask(c,b=>mama([c[b][1]],next)));return}
+    if(id==="aami"){const c=[["やさしかった","よかったね。\nあえて うれしかった でしょう。"],["おしゃべり した","なにを はなしたの？\nかえったら きかせてね。"]];mama(["あーみさんに あったんだって？\nママの だいがくの せんぱい なんだよ。"],()=>ask(c,b=>mama([c[b][1]],next)));return}
     if(id==="miso"){const c=[["こどもたちと あそんだ","よかったね。\nにぎやか だったでしょう。"],["みかんを もらった","このあいだ ママも、みそから みかんを もらったんだよ。\nおいしかったね。"]];mama(["みそに あったんだって？\nママの だいがくの ときからの ともだち なんだよ。"],()=>ask(c,b=>mama([c[b][1]],next)));return}
     if(id==="chipo"){const c=[["あかちゃんが いた","かわいかったでしょう。\nママも あいたいな。"],["ワンちゃんを なでた","しばいぬ みたいな こ だよね。\nよろこんで いたでしょう。"]];mama(["ちぽに あったんだって？\nママの だいがくの ときからの ともだち なんだよ。"],()=>ask(c,b=>mama([c[b][1]],next)));return}
     const m=MIYAGE[id.slice(2)];mama([kuroName()+"が「"+m.name+"」を とどけて くれたよ。\nありがとう、トロヒ。"],()=>ask([["よろこんで くれた？","うん、とっても。\nいえに かざって あるよ。"],["つぎも おくるね","たのしみに してるね。\nでも むりは しないでね。"]],b=>mama([[ "うん、とっても。\nいえに かざって あるよ。","たのしみに してるね。\nでも むりは しないでね。"][b]],next)));
@@ -11102,8 +11102,8 @@ function startOmosa(){
 /* ---------- おきなわ：しゅりじょうと さんごの うみ・さとうきびばたけ・モヤの たいふう（まんなかの「め」に はいる）・さかな さがし ---------- */
 const MINAMI=sprite(["................","................",".....kkkkkk.....","....kkkkkkkkr...","...kkssssssrr...","...ksesssesk....","...kssssssssk...","....ssswwss.....","....yyyyyyyy....","...syrryyrrys...","....yyyyyyyy....","....yyrryyyy....","....wwwwwwww....","....ss....ss....","....kk....kk....","................"],{...P,y:"#f2c21f",r:"#e6483d",w:"#fff8e6"});
 const UMITO=sprite(["................","................","....kkkkkkkk....","...kkkkkkkkkk...","....bbbbbbbb....","....bWWbbWWb....","....ssssssss....",".....swwws......","....uuuuuuuu....","...suuccccuus...","....uuuuuuuu....","....uuuuuuuu....","....uuu..uuu....","....ss....ss....","...ccc....ccc...","................"],{...P,b:"#1b1d2e",W:"#8fd0f5",u:"#2f4a8a",c:"#3ec8c8",w:"#fff"});
-/* あさみさん：まゆかさんの だいがくの せんぱい（12/10 まゆかさん）。みためと くれる ものは わたしの かりぎめ */
-const ASAMI=sprite(["................","................","....nnnnnnnn....","...nnnnnnnnnn...","...nnssssssnn...","...nsesssesnnn..","....ssssssss.nn.","....sssrrsss.nn.","....bbbbbbbb..n.","...sbwbbbwbbs...","....bbbwbbbb....","....bbbbbbbb....","....wwwwwwww....","....wwwwwwww....","....kk....kk....","................"],{...P,n:"#5a3a24",b:"#3ea8c8",w:"#fff8e6",r:"#e6686a"});
+/* あーみさん：まゆかさんの だいがくの せんぱい（12/10 まゆかさん）。みためと くれる ものは わたしの かりぎめ */
+const AAMI=sprite(["................","................","....nnnnnnnn....","...nnnnnnnnnn...","...nnssssssnn...","...nsesssesnnn..","....ssssssss.nn.","....sssrrsss.nn.","....bbbbbbbb..n.","...sbwbbbwbbs...","....bbbwbbbb....","....bbbbbbbb....","....wwwwwwww....","....wwwwwwww....","....kk....kk....","................"],{...P,n:"#5a3a24",b:"#3ea8c8",w:"#fff8e6",r:"#e6686a"});
 function drawOkinawa(g,full){
   const by=full?70:48,t=(typeof G!=="undefined"&&G.time)||0;
   g.fillStyle="#7accf8";g.fillRect(0,0,176,full?84:48);
